@@ -1,0 +1,32 @@
+{
+  "name": "blistr",
+  "version": "1.0.0-alpha.1",
+  "private": true,
+  "description": "Medication tracker and real-time blister materials, for iOS and the web",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run build:site && node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs material-studio/tests/*.test.mjs",
+    "test:browser": "playwright test",
+    "check": "node tools/check.mjs",
+    "ios:sync": "npm run build && node tools/ios.mjs sync",
+    "ios:open": "node tools/ios.mjs open",
+    "benchmark": "node tests/optics-bench.mjs",
+    "build:site": "node tools/build.mjs --site"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3"
+  }
+}

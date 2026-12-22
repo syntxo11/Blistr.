@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101313" />
+    <meta
+      name="description"
+      content="Take apart a Blistr skin and rotate it to see which layers catch the light."
+    />
+    <title>Inside Blistr · Material viewer</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./vendor/focus-blister.css" />
+    <link rel="stylesheet" href="./skin.css" />
+    <link rel="stylesheet" href="./inside.css" />
+    <script defer src="./focus-pack.js"></script>
+    <script type="module" src="./inside.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg" width="36" height="36" alt="" />Blistr</a>
+      <nav><a href="./studio/#blister">Material Studio</a><a href="./">Try Blistr</a></nav>
+    </header>
+    <main>
+      <section class="viewer" aria-label="Interactive blister">
+        <div id="stage"></div>
+        <div class="caption"><span id="mode" role="status">Loading…</span><span>Drag to tilt</span></div>
+      </section>
+      <section class="panel">
+        <h1>Inside Blistr</h1>
+        <p>Rotate the blister, press a pocket or switch off a layer to see how it catches the light.</p>
+        <fieldset>
+          <legend>Artwork</legend>
+          <div id="swatches">
+            <button type="button" aria-pressed="true" data-id="43">
+              <img src="./assets/thumbs/ginkgo.webp" alt="" />Ginkgo
+            </button>
+            <button type="button" aria-pressed="false" data-id="20">
+              <img src="./assets/thumbs/hinode.webp" alt="" />Hinode
+            </button>
+            <button type="button" aria-pressed="false" data-id="34">
+              <img src="./assets/thumbs/hana.webp" alt="" />Hanami
+            </button>
+          </div>
+        </fieldset>
+        <fieldset id="layers">
+          <legend>Layers</legend>
+          <label
+            ><span>Illustration<small>Separate foreground and sky</small></span
+            ><input type="checkbox" role="switch" checked value="art"
+          /></label>
+          <label
+            ><span>Metallic ink<small>Highlights follow the printed lines</small></span
+            ><input type="checkbox" role="switch" checked value="metal"
+          /></label>
+          <label
+            ><span>Optical films<small>Light above and below the pockets</small></span
+            ><input type="checkbox" role="switch" checked value="film"
+          /></label>
+          <label
+            ><span>Pocket reflections<small>Curved highlights over each pill</small></span
+            ><input type="checkbox" role="switch" checked value="dome"
+          /></label>
+        </fieldset>
+        <div class="tilt">
+          <label for="angle">Tilt</label
+          ><input id="angle" type="range" min="-26" max="26" step="1" value="-12" /><output
+            for="angle"
+            id="degrees"
+            >−12°</output
+          ><button type="button" id="reset">Reset</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Blistr &nbsp; / &nbsp; Material viewer</span
+      ><a href="https://github.com/syntxo11/Blistr./blob/main/docs/rendering.md">Rendering notes</a>
+    </footer>
+  </body>
+</html>

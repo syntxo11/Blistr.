@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7">
+  <meta name="description" content="Blistr — a tactile, thoughtfully simple medication tracker.">
+  <title>Blistr — A little peace of mind</title>
+  <link rel="stylesheet" href="./app-styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/mark-180.png">
+  <meta name="apple-mobile-web-app-title" content="Blistr">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="./i18n.js" defer></script>
+  <script src="./focus-pack.js" defer></script>
+  <script src="./time-wheel.js" defer></script>
+  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./skin.css">
+  <link rel="stylesheet" href="./interface.css">
+</head>
+<body>
+<div class="mobile-shell">
+<main class="mobile-main">
+<section class="app-screen" id="screen-home" aria-label="Today">
+  <header class="screen-header today-header"><div class="today-heading"><p class="date-eyebrow">Today</p><h1 id="today-date" data-no-i18n>—</h1></div><button class="icon-button header-icon home-utility utility-action" data-tab="settings" aria-label="Settings" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.9h4l.62 2.48 1.86 1.08 2.45-.71 2 3.46-1.83 1.78v2.13l1.83 1.78-2 3.46-2.45-.71-1.86 1.08L14 21.1h-4l-.62-2.48-1.86-1.08-2.45.71-2-3.46 1.83-1.78v-2.13L3.07 9.1l2-3.46 2.45.71 1.86-1.08z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2"/></svg></button></header>
+  <div class="med-rail-row"><div id="medicine-strip" class="medicine-strip" aria-label="Your blister packs"></div><button type="button" id="edit-pack" class="icon-button rail-edit home-utility utility-action" aria-label="Customize blister appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13"/><path d="m10 14 1-4 6.1-6.1a1.9 1.9 0 0 1 2.7 2.7L13.7 12.8zM15.9 5.8l2.4 2.4"/></svg></button></div>
+  <section class="hero-pack-card" aria-label="Interactive blister pack">
+    <div class="pack-card-top"><h2 id="current-name" data-no-i18n>—</h2><span id="current-strength" data-no-i18n></span></div>
+    <div id="pack-stage" class="pack-stage-modern"></div>
+    <div class="pack-card-bottom" id="pack-footer"><div class="progress-area"><span id="pack-progress-label"></span><span id="pack-remaining"></span></div><div id="pack-progress-track" class="pack-progress-track" role="progressbar" aria-label="Pills used from this pack" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div id="pack-progress-bar"></div></div></div>
+    <div id="refill-prompt" class="refill-prompt" hidden><button type="button" id="refill-pack" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Open new blister</span></button></div>
+  </section>
+  <section id="home-plan" class="home-plan" aria-label="Today's planned medication doses"></section>
+</section>
+<section class="app-screen" id="screen-reminders" aria-label="Meds" hidden>
+  <div id="meds-overview">
+    <header class="screen-header"><h1>Meds</h1><div class="med-header-actions"><button type="button" id="edit-meds" class="icon-button utility-action" aria-pressed="false" aria-label="Edit" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="edit-pencil" d="m4.5 19.5 4.9-1 10-10a2.6 2.6 0 0 0-3.7-3.7l-10 10-1.2 4.7ZM14.1 6.5l3.4 3.4"/><path class="edit-tick" d="m5 12.5 4.5 4.5L19 7"/></svg></button><button type="button" class="icon-button header-icon add-med utility-action" data-add aria-label="Add medication" title="Add medication"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg></button></div></header>
+    <section id="plan-overview" class="meds-list" aria-label="Medication schedules"></section>
+    <p id="plan-alert-note" class="small-note" hidden>Reminders appear only while Blistr is open.</p>
+  </div>
+</section>
+<section class="app-screen" id="screen-calendar" aria-label="Calendar" hidden>
+  <header class="screen-header"><h1>Calendar</h1><button type="button" id="calendar-today" class="icon-button utility-action" aria-label="Today" title="Today">Today</button></header>
+  <section class="calendar-card" aria-label="Medication calendar"><div class="calendar-controls"><button type="button" id="calendar-expand" class="month-disclosure" aria-expanded="false" aria-controls="calendar-month-view"><span id="calendar-month" aria-live="polite" data-no-i18n></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="calendar-stepper"><button type="button" class="icon-button" id="calendar-prev" aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><button type="button" class="icon-button" id="calendar-next" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div></div><div class="calendar-pages"><div id="week-drum" class="week-drum" aria-label="Scroll weeks"></div><div id="calendar-month-view" hidden><div class="calendar-weekdays"></div><div id="calendar-grid" class="calendar-grid" role="group" aria-labelledby="calendar-month" aria-label="Medication calendar"></div></div></div></section>
+  <section id="calendar-plan" aria-labelledby="selected-day-title"></section>
+</section>
+<section class="app-screen" id="screen-settings" aria-label="Settings" hidden>
+  <div class="screen-header settings-header"><button id="settings-back" data-tab="home" type="button" aria-label="Back to today"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1>Settings</h1></div><section class="form-section"><h2>General</h2><div class="prefs-body"><div class="theme-switch" role="group" aria-label="App theme"><button type="button" data-theme-option="light">Light</button><button type="button" data-theme-option="dark">Dark</button><button type="button" data-theme-option="system">Automatic</button></div><label class="field-row"><span>Language</span><select id="language-select" aria-label="App language"><option value="en">English</option><option value="uk">Українська</option><option value="pl">Polski</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option></select></label><label class="field-row"><span><span>24-hour time</span></span><span class="ios-switch"><input id="clock24" role="switch" type="checkbox"><span></span></span></label></div></section>
+<section class="form-section prefs"><h2>Interaction</h2><div class="prefs-body"><label class="field-row"><span><span>Haptic feedback</span><small id="unsupported" hidden>This browser does not support vibration.</small></span><span class="ios-switch"><input id="haptics" aria-describedby="unsupported" role="switch" type="checkbox"><span></span></span></label><label id="tilt-row" class="field-row"><span><span>Phone tilt</span><small data-no-i18n id="tilt-status" hidden></small></span><span class="ios-switch"><input id="phone-tilt" role="switch" type="checkbox" aria-describedby="tilt-status"><span></span></span></label><label class="field-row"><span><span>Reduce motion</span></span><span class="ios-switch"><input id="reduced" role="switch" type="checkbox"><span></span></span></label></div></section>
+<section class="form-section prefs"><h2>Privacy</h2><div class="prefs-body"><label class="field-row"><span><span>Hide names in alerts</span></span><span class="ios-switch"><input id="private-alert" role="switch" type="checkbox"><span></span></span></label></div></section>
+  <details class="transfer-disclosure"><summary>Transfer records<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p class="small-note"><span id="local-info" data-no-i18n></span></p><button type="button" class="disclosure-row" id="export-data">Encrypted backup</button><button type="button" class="disclosure-row" id="import-data">Restore backup</button><input type="file" id="import-file" accept=".json,application/json" hidden></details>
+  
+</section>
+</main>
+<nav class="glass-nav" aria-label="Main navigation">
+<span class="nav-liquid-lens" aria-hidden="true"></span>
+<button type="button" class="nav-item active" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5V21h-6v-7H9v7H3Z"/></svg><span>Today</span></button>
+<button type="button" class="nav-item" data-tab="reminders"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="2.2" y="7.4" width="19.6" height="9.2" rx="4.6"/><path d="M12 7.4v9.2"/></g></svg><span>Meds</span></button>
+<button type="button" class="nav-item" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10h17"/></svg><span>Calendar</span></button>
+</nav>
+</div>
+<div id="style-overlay" class="sheet-backdrop" hidden><div class="style-editor sheet" role="dialog" aria-modal="true" aria-labelledby="style-title"><header class="sheet-header round-sheet-header"><button type="button" id="cancel-style" class="round-action cancel-action" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button><div><h2 id="style-title">Blister appearance</h2><p id="style-med-name" class="sheet-subtitle" data-no-i18n></p></div><button type="button" id="close-style" class="round-action confirm-action" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.2 4.3 4.3 8.7-10"/></svg></button></header>
+<div class="sheet-body"><button class="collection-row" type="button" data-no-i18n id="skins"><img alt="" src="./assets/thumbs/hinode.webp"><span><b></b><small></small></span><svg class="skins-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5"/></svg></button>
+<section id="favorite-skins" aria-labelledby="favorite-skins-title" hidden>
+  <div class="option-heading"><h3 id="favorite-skins-title">Favorites</h3></div>
+  <div id="favorite-list" data-no-i18n></div>
+  <div class="favorite-scroll" aria-hidden="true" hidden><i></i></div>
+</section>
+<div class="option-heading"><h3>Pill shape</h3></div><div id="shape-options" class="shape-options"></div><div class="option-heading"><h3>Pill color</h3></div><div id="color-options" class="color-options"></div><div class="option-heading"><h3>Pack layout</h3></div><div id="layout-options" class="layout-options"></div>
+<label class="field-row count-field"><span>Pills per pack</span><select id="style-count"></select></label>
+</div></div></div>
+<div id="med-editor-sheet" class="sheet-backdrop" hidden><div class="sheet med-editor-sheet" role="dialog" aria-modal="true" aria-labelledby="med-editor-title">
+  <header class="sheet-header round-sheet-header"><button type="button" id="cancel-med" class="round-action cancel-action" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button><div><h2 id="med-editor-title">Edit medication</h2><p class="sheet-subtitle" id="editor-med-label" data-no-i18n></p></div><button type="button" id="save-med" class="round-action confirm-action" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.2 4.3 4.3 8.7-10"/></svg></button></header>
+  <div class="sheet-body med-editor-body">
+    <section class="editor-time-block" aria-label="Medication schedule">
+      <div class="editor-count-row"><h3 id="dose-count-label">Doses per day</h3><div id="dose-count-options" role="group" aria-labelledby="dose-count-label" class="dose-segments" role="group" aria-label="Doses per day"></div></div>
+      <div id="schedule-times" class="editor-dose-times" role="group" aria-label="Time for each dose"></div>
+      <div class="time-wheel-shell" id="time-wheel-shell"><div class="wheel-highlight" aria-hidden="true"></div><div class="time-wheel" id="time-hours" role="listbox" tabindex="0" aria-label="Hour"></div><span class="wheel-colon" aria-hidden="true">:</span><div class="time-wheel" id="time-minutes" role="listbox" tabindex="0" aria-label="Minute"></div><div class="time-wheel wheel-period" id="time-period" role="listbox" tabindex="0" aria-label="AM or PM" hidden></div></div>
+    </section>
+    <section class="editor-group repeat-group">
+      <div class="editor-section-title"><strong>Repeat</strong><span id="repeat-summary" class="muted" data-no-i18n></span></div>
+      <div id="schedule-weekdays" class="schedule-weekdays" role="group" aria-label="Repeat on weekdays"></div>
+    </section>
+    <section class="editor-group">
+      <label class="editor-field"><span>Name</span><input id="med-name" maxlength="70" autocomplete="off" aria-label="Medicine name" placeholder="e.g. Magnesium" required></label>
+      <label class="editor-field"><span>Strength</span><input id="med-strength" maxlength="30" aria-label="Strength (optional)" placeholder="Optional"></label>
+      <label class="editor-field"><span>Pills per dose</span><select id="dose-quantity" aria-label="Pills per dose"><option value="1">1 pill</option><option value="2">2 pills</option><option value="3">3 pills</option><option value="4">4 pills</option><option value="5">5 pills</option><option value="6">6 pills</option></select></label>
+      <button type="button" class="editor-field editor-appearance" id="med-appearance"><span>Blister appearance</span><span class="editor-appearance-value"><span id="editor-pill-preview"></span><span id="editor-pack-info" data-no-i18n></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>
+      <details id="repeat-details" class="editor-course"><summary>Course dates <span class="muted">Optional</span></summary><div class="editor-course-fields"><label class="editor-field"><span>Starts</span><input id="schedule-start" type="date" aria-label="Start date"></label><label class="editor-field"><span>Ends (optional)</span><input id="schedule-end" type="date" aria-label="End date"></label></div></details>
+    </section>
+    <section class="editor-group"><label class="editor-field editor-reminder"><span><strong>Remind me</strong><small>Reminders appear only while Blistr is open.</small></span><span class="ios-switch"><input id="reminder-enabled" type="checkbox" role="switch" aria-label="Enable medication alerts"><span></span></span></label></section>
+    <p id="editor-error" class="editor-error" role="alert" hidden></p>
+    <button type="button" id="remove-med" class="remove-med-button">Remove medication</button>
+  </div></div></div>
+<div id="remove-med-sheet" class="sheet-backdrop" hidden><div class="sheet removal-sheet" role="dialog" aria-modal="true" aria-labelledby="remove-title"><div class="sheet-body"><h2 id="remove-title">Remove medication?</h2><button type="button" class="remove-med-button" id="confirm-remove-med">Remove medication</button><button type="button" class="primary-button removal-cancel" id="cancel-remove-med">Cancel</button></div></div></div>
+<div id="reminder-alert" class="reminder-alert" role="region" aria-labelledby="alert-title" aria-describedby="alert-body" hidden><div><strong id="alert-title" role="status">Time for your medication</strong><small id="alert-body">A gentle reminder from Blistr</small><div class="alert-actions"><button type="button" id="alert-snooze" class="quiet-button">10 min</button><button type="button" id="alert-take" class="primary-button">Mark as taken</button></div></div><button type="button" id="alert-dismiss" class="icon-button" aria-label="Dismiss reminder">×</button></div>
+<div id="message-toast" class="message-toast" role="status" aria-live="polite"></div>
+<dialog class="import-design" id="stale" data-no-i18n><p></p><button class="primary-button" type="button"></button></dialog>
+<div id="save-warning" role="alert" hidden>Changes could not be saved. Check browser storage.</div>
+<dialog id="secure" aria-labelledby="secure-title"><form id="secure-form">
+<h2 id="secure-title"></h2><p id="secure-tip"></p>
+<input id="secret" type="password" aria-label="Password" required maxlength="512">
+<input id="repeat" type="password" autocomplete="new-password" aria-label="Repeat password" placeholder="Repeat password" maxlength="512">
+<button type="submit" class="primary-button" id="secure-ok"></button>
+<button type="button" class="quiet-button" id="secure-cancel">Cancel</button>
+</form></dialog>
+<dialog id="closet" data-no-i18n aria-label="Blistr"><div id="wardrobe"></div></dialog>
+<template id="panel"><div class="packs">
+<header><button id="quit" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12 15.5 19"/></svg></button>
+<nav><button id="shelf" aria-pressed="true">Паки</button><button id="album" aria-pressed="false">Скіни <small id="count"></small></button></nav>
+<button type="button" id="pack-info" aria-haspopup="dialog" aria-controls="pack-rules" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1"/><circle cx="12" cy="7.75" r=".65" fill="currentColor"/></svg></button>
+<button type="button" id="sort-skins" data-sort="default" aria-label="Sort skins" hidden>
+<svg viewBox="0 0 28 26" aria-hidden="true">
+ <g class="sort-collection">
+  <path d="M6 8V6.5A2.5 2.5 0 0 1 8.5 4H19"/>
+  <rect x="5" y="8" width="18" height="14" rx="3"/>
+  <path d="m10.5 15 2.3 2.3 4.7-4.9"/>
+ </g>
+ <path class="sort-star" d="m8.5 5 2.25 4.95 5.38.62-4 3.78 1 5.4-4.63-2.67-4.66 2.67 1.03-5.4-4-3.78 5.38-.62Z"/>
+ <path class="sort-az" d="M5 11 8.5 3l3.5 8M6.2 8.5h4.6M5.5 15h6l-6 8h6"/>
+ <path class="sort-arrow" d="M22.5 5v16m-3.7-3.8 3.7 3.8 3.7-3.8"/>
+</svg>
+</button></header>
+<dialog id="pack-rules" aria-labelledby="rules-title">
+ <div class="rules-heading"><h2 id="rules-title"></h2><form method="dialog"><button id="rules-close" type="submit" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+ <p id="rules-choose"></p><ul id="rules-steps"></ul><p id="rules-apply"></p>
+</dialog>
+<main id="deck">
+<section id="shop" aria-labelledby="title"><div id="series-list"></div>
+<div class="intro"><div class="overline" id="series"></div><h1 id="title"></h1></div>
+<div class="showroom" id="showroom">
+<div class="aura"></div><div id="rack"></div>
+<button class="arrow back" id="prev" aria-label="Попередній пак"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12 15.5 19"/></svg></button><button class="arrow next" id="next" aria-label="Наступний пак"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 15.5 12 8.5 19"/></svg></button>
+</div>
+<div class="actions">
+<div id="rarity" aria-live="polite"></div><div id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="hint" aria-live="polite"></div>
+<div class="options"><button id="contents">Вміст пака</button></div>
+</div>
+</section>
+<section id="reward" hidden>
+<div class="intro" aria-live="polite"><div id="badge" class="overline"></div><h1 id="skin"></h1></div>
+<div class="stage" id="preview" aria-hidden="true"></div>
+<div class="actions"><p id="description"></p>
+ <div id="apply-picker">
+  <button type="button" class="cta" id="wear"></button>
+  <div id="med-options" role="menu" hidden></div>
+ </div>
+ <button type="button" id="continue-pack" hidden>Продовжити</button>
+</div>
+</section>
+<section id="library" hidden>
+<div class="intro"><h1 id="library-title"></h1></div>
+<div id="filters"></div><div id="items"></div></section>
+</main>
+<footer id="note"></footer>
+</div></template></body></html>

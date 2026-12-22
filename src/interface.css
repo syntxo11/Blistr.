@@ -1,0 +1,476 @@
+/* Blistr app surfaces. Card art and the pack controller keep their own metrics. */
+/* Apple iOS 27 grouped, label, material and separator roles. Text used for
+   medication state keeps a contrast-safe Blistr tint on both surfaces. */
+:root {
+  --grade-0:#57585c;--grade-1:#176744;--grade-2:#005dab;--grade-3:#7133a8;--grade-4:#875106;
+  --bg:#f2f2f7; --surface:#ffffff; --surface-soft:#e5e5ea; --ink:#000000;
+  --muted:#606066; --hairline:rgb(0 0 0 / 12%); --field-line:#c6c6c8; --field-bg:var(--surface);
+  --accent:#00694e; --accent-ink:#006246; --calendar-pick:#007256;
+  --selection:#d5f3e7; --selection-line:#85d4b8; --warm:#885018; --danger:#be252a;
+  --schedule-fill:#dbefe4; --schedule-ink:#165d44; --schedule-line:#a8d1bc;
+  --switch-on:#34c759; --switch-off:#bdbdc2; --segment:#fff;
+  --fill:rgb(118 118 128 / 12%); --wheel-fill:var(--fill); --wheel-line:transparent;
+  --accent-soft:var(--selection); --elevated:#fff; --sheet-bg:var(--bg); --sheet-row:var(--surface);
+  --chrome:rgb(255 255 255 / 76%); --lens:#e6e6e9; --glass-ink:#1a1a1a;
+  --rim:inset 1.25px 0 0 -.75px #0002,inset -1.25px 0 0 -.75px #0002,
+    inset 0 1px 1.5px -.5px #fff,inset 0 -1px 1.5px -.5px #fffd;
+  --chrome-shadow:var(--rim),0 8px 15px #00000005,0 1px 4px #00000008;
+  --floating-shadow:var(--rim),inset 0 4px 8px -4px #fff9,inset 0 -4px 8px -4px #fff8,0 0 .3px .3px #0002,0 18px 48px -12px #0003;
+  --card-shadow:none; --radius-card:20px;
+  --page-background:var(--bg); --shell-outside:#e5e5ea;
+  --body:1.0625rem; --footnote:.8125rem; --caption:.75rem;
+  --nav-height:62px; --gutter:max(12px,env(safe-area-inset-bottom));
+  font-size:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  scroll-padding-block:12px calc(var(--nav-height) + var(--gutter) + 18px);
+}
+:root[data-theme=dark] {
+  --grade-0:#cbd1d7;--grade-1:#87e3ae;--grade-2:#81c9ff;--grade-3:#cca0ff;--grade-4:#ffc869;
+  --bg:#000000; --surface:#1c1c1e; --surface-soft:#2c2c2e; --ink:#ffffff;
+  --muted:#a2a2ab; --hairline:rgb(255 255 255 / 12%); --field-line:#38383a; --field-bg:var(--surface);
+  --accent:#72e6ba; --accent-ink:#87e8c2; --calendar-pick:#216b52;
+  --selection:#1b4236; --selection-line:#407e68; --warm:#ffdb97; --danger:#ff8c90;
+  --schedule-fill:#2d5042; --schedule-ink:#c6f9e3; --schedule-line:#50866e;
+  --switch-on:#30d158; --switch-off:#48484a; --segment:#636366;
+  --fill:rgb(118 118 128 / 24%); --wheel-fill:var(--fill); --wheel-line:transparent;
+  --accent-soft:var(--selection); --elevated:#2c2c2e; --sheet-bg:#1c1c1e; --sheet-row:#2c2c2e;
+  --chrome:rgb(36 36 38 / 78%); --lens:#3a3a3c; --glass-ink:#ededed;
+  --rim:inset 1.25px 0 0 -.75px #fff2,inset -1.25px 0 0 -.75px #fff2,
+    inset 0 1px 1.5px -.5px #fff3,inset 0 -1px 1.5px -.5px #fff2;
+  --chrome-shadow:var(--rim),0 8px 15px #0000000a;
+  --floating-shadow:var(--rim),inset 0 4px 8px -4px #fff1,inset 0 -4px 8px -4px #fff1,0 0 .3px .3px #0006,0 18px 48px -12px #0007;
+  --page-background:var(--bg); --shell-outside:#111113; --card-shadow:none;
+}
+/* Safari can expose the user's preferred reading size to web content. */
+@supports(font:-apple-system-body) {
+  :root{font:-apple-system-body}
+}
+:root.large-text{font-size:118%}
+html{scrollbar-gutter:auto}
+body{font-size:var(--body);line-height:1.29412}
+h1{font-size:2.125rem;line-height:1.20588;letter-spacing:-.022em;font-weight:700}
+h2,.dose-heading h2{letter-spacing:-.023em;font-weight:680}
+button,summary,input,select{touch-action:manipulation}
+button,summary{user-select:none;-webkit-user-select:none}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,.time-wheel:focus-visible{
+  outline:3px solid var(--accent-ink);outline-offset:2px
+}
+.mobile-main{padding-bottom:calc(var(--nav-height) + var(--gutter) + 24px)}
+.app-screen{container:screen / inline-size}
+.screen-header{gap:10px;margin-bottom:16px}
+#screen-home .screen-header{margin-bottom:10px}
+.today-heading .date-eyebrow{font-size:var(--footnote);font-weight:550;margin-bottom:3px}
+#today-date{font-size:clamp(1.5rem,7.2vw,2.125rem);line-height:1.2;letter-spacing:-.025em;font-weight:700}
+.medicine-chip{min-height:44px;padding-inline:11px 15px;border-radius:22px}
+.medicine-chip-text{font-size:.9375rem;letter-spacing:-.01em;font-weight:600}
+.medicine-chip.selected,[data-theme=dark] .medicine-chip.selected{background:var(--selection);border-color:var(--selection-line);color:var(--accent-ink)}
+.med-rail-row{gap:9px}
+.medicine-strip{padding-block:3px}
+.medicine-chip:focus-visible{outline-offset:-3px}
+#pack-footer{display:grid;grid-template-columns:minmax(0,1fr);row-gap:7px;padding-block:6px}
+#pack-footer .progress-area{align-self:end;font-size:var(--footnote);font-weight:550}
+#pack-footer .pack-progress-track{align-self:start;margin:0;height:5px}
+#pack-remaining{font-weight:640}
+.home-plan,#calendar-plan{margin-top:12px}
+.dose-heading{margin-bottom:4px}
+.dose-heading h2{font-size:1.25rem}
+.dose-heading span,.dose-detail,.med-list-description{font-size:var(--footnote)}
+.dose-row{--clock:1.9rem;grid-template-columns:2.62em minmax(0,1fr) auto;min-height:78px}
+.dose-row time{letter-spacing:-.05em;line-height:1.12}
+.dose-row time small,.meds-list .med-clock-list .clock-period{font-size:max(12px,.42em)}
+.dose-copy strong{font-size:var(--body);font-weight:650}
+.dose-copy span{font-size:var(--footnote)}
+.dose-card,.med-list-row,.calendar-card{border:0;border-radius:var(--radius-card);box-shadow:var(--card-shadow)}
+.dose-stack .dose-card{box-shadow:0 1px 3px #0001}
+.dose-card{border-radius:18px}
+.dose-body{--gutter:16px}
+.dose-detail{margin-top:3px;font-weight:460}
+.dose-mark svg{stroke-width:1.65}
+.dose-row.is-taken time{color:var(--muted)}
+.dose-row+.dose-row{border-color:var(--hairline)}
+/* Floating material belongs to navigation and commands, not the content. */
+.icon-button.utility-action,[data-theme=dark] .icon-button.utility-action,
+#settings-back,.round-action.cancel-action{
+  color:var(--glass-ink);background:var(--chrome);border:0;box-shadow:var(--chrome-shadow);
+}
+#settings-back,.calendar-stepper .icon-button{width:44px;height:44px;min-width:44px}
+#settings-back,#screen-home .home-utility,#screen-home #edit-pack,.icon-button.utility-action{color:var(--ink)}
+#calendar-today{font-size:.9375rem;font-weight:600;min-height:44px;border-radius:999px}
+#calendar-today.utility-action{color:var(--accent-ink)}
+#edit-meds[aria-pressed=true],.round-action.confirm-action,#save-med,#close-style{background:var(--accent);color:var(--surface);border:0;box-shadow:none}
+[data-theme=dark] :is(#edit-meds[aria-pressed=true],#save-med,#close-style){color:#0a271e}
+.primary-button{border-radius:999px;font-size:var(--body);min-height:50px;font-weight:600}
+#refill-pack{font-size:var(--body)}
+/* Forms, grouped rows and list controls. */
+.meds-list{gap:11px}
+.med-list-main .med-list-text strong{font-size:var(--body);font-weight:650}
+.med-list-main .med-list-description{font-size:var(--footnote);opacity:1;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.med-list-row .med-order-controls{top:calc(50% - 44px)}
+.med-order-controls .icon-button{width:44px;height:44px}
+/* Idle 64 × 28, thumb 38 × 24. Expand the thumb around its center on press. */
+.med-list-row:not(.editing) .med-schedule-switch{flex-basis:64px}
+.ios-switch{height:28px;width:64px;flex-basis:64px;isolation:isolate}
+.ios-switch input{top:50%;height:44px;transform:translateY(-50%)}
+.ios-switch>span{box-shadow:none;transition:background .19s ease-out}
+.ios-switch>span::before{
+  width:38px;height:24px;left:2px;top:2px;box-shadow:0 1px 3px #00000012;
+  transition:transform .23s cubic-bezier(.22,.82,.22,1.1),background .18s,box-shadow .16s
+}
+.ios-switch input:checked+span::before{transform:translateX(22px)}
+.ios-switch input:active+span::before{
+  background:rgb(255 255 255 / 46%);transform:translateX(0) scale(1.5);
+  box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #fffd,0 2px 6px #0002
+}
+.ios-switch input:checked:active+span::before{transform:translateX(22px) scale(1.5)}
+.ios-switch:has(input:disabled){opacity:.52}
+#screen-settings .settings-header{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;margin-bottom:14px}
+.settings-header h1{text-align:center;font-size:var(--body);letter-spacing:-.016em;font-weight:600}
+#screen-settings .form-section,#screen-settings .transfer-disclosure{
+  background:var(--surface);border:0;box-shadow:var(--card-shadow);border-radius:var(--radius-card);padding:16px 16px 5px;margin:0 0 17px;
+}
+#screen-settings .form-section h2{font-size:1.0625rem;color:var(--ink);letter-spacing:-.018em;font-weight:650;text-transform:none;margin:0 0 10px}
+#screen-settings .field-row,#screen-settings .form-section>.field-row:last-child{
+  padding:10px 0;gap:12px;min-height:56px;font-size:var(--body);font-weight:430;line-height:1.3;letter-spacing:-.012em;
+}
+#screen-settings .field-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+#screen-settings .prefs small,.small-note,#plan-alert-note,.editor-reminder small,.med-editor-body .editor-reminder small{
+  color:var(--muted);font-size:var(--footnote);line-height:1.36;white-space:normal;
+}
+#screen-settings .transfer-disclosure{padding-block:4px}
+#screen-settings .transfer-disclosure :is(summary,button){min-height:48px;font-size:var(--body)}
+.theme-switch,.dose-segments{background:var(--fill);border:none;gap:4px;border-radius:25px;padding:2px;min-height:50px}
+.dose-segments{flex-basis:150px}
+.theme-switch button,.dose-segments button{
+  font-size:.83333rem;line-height:1.35;min-height:46px;padding:3px 6px;border-radius:23px;
+  letter-spacing:-.006em;font-weight:510;overflow-wrap:anywhere;color:var(--ink)
+}
+.theme-switch button.selected,.dose-segments button.selected{background:var(--segment);color:var(--ink);font-weight:590;box-shadow:0 2px 10px #0000000f}
+[data-theme=dark] :is(.theme-switch,.dose-segments) button.selected{background:var(--segment);color:var(--ink)}
+.sheet,.sheet.med-editor-sheet,.removal-sheet{border-radius:30px 30px 0 0;padding-top:4px}
+.sheet .sheet-body,.sheet .sheet-body.med-editor-body,.removal-sheet .sheet-body{padding-bottom:calc(22px + env(safe-area-inset-bottom));scroll-padding-block:16px 34px}
+.sheet-header.round-sheet-header{border:0;padding:12px 16px;grid-template-columns:44px minmax(0,1fr) 44px}
+.sheet-header.round-sheet-header h2{font-size:var(--body);font-weight:650;line-height:1.24;white-space:normal;overflow-wrap:anywhere}
+.round-action{width:44px;height:44px}
+.round-action svg{width:23px;height:23px;stroke-width:2.15}
+.editor-dose-chip{min-height:58px}
+.editor-dose-chip.selected,[data-theme=dark] .editor-dose-chip.selected{color:var(--accent-ink);background:var(--selection);border-color:var(--selection-line)}
+.editor-dose-chip small{color:inherit;font-size:var(--caption)}
+.editor-time-block,.editor-group,.editor-dose-times{min-width:0;flex-shrink:0}
+.editor-group{border:0;border-radius:var(--radius-card)}
+.editor-field,.field-row,.editor-section-title,.editor-count-row h3,.editor-course summary{font-size:var(--body)}
+.editor-field{padding-block:5px;min-height:56px}
+.editor-field input:not([type=checkbox]),.editor-field input[type=date],.editor-field select,.field-row select,#secure input{
+  min-height:44px;font-size:max(16px,1rem);color:var(--ink);line-height:1.25
+}
+.editor-field input::placeholder{color:var(--muted);opacity:1}
+.editor-reminder{padding-block:12px}
+.editor-field>span:first-child,.editor-count-row h3,.editor-course summary{overflow-wrap:anywhere}
+.editor-field:focus-within:not(:has(.ios-switch)){border-color:var(--accent)}
+.schedule-weekdays{gap:3px}
+.schedule-weekdays button,.layout-option{min-height:44px;padding-inline:2px}
+.layout-option,.shape-option,.option-heading h3{font-size:.875rem;overflow-wrap:anywhere}
+.shape-option,.layout-option{line-height:1.23}
+:is(.layout-option,.shape-option,.editor-dose-chip)[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent-ink)}
+#remove-med,#confirm-remove-med{color:var(--danger);min-height:50px;font-size:var(--body)}
+.removal-sheet .removal-cancel{color:var(--ink);background:var(--surface-soft)}
+.removal-sheet #confirm-remove-med{border:0;background:color-mix(in srgb,var(--danger) 10%,var(--surface));border-radius:999px}
+.removal-sheet .sheet-body{padding-inline:16px}
+#reminder-alert{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 30px);overflow:auto;background:var(--surface)}
+#alert-title,#alert-body{overflow-wrap:anywhere}
+.alert-actions{flex-wrap:wrap}
+.calendar-card{padding:10px 10px 12px}
+.calendar-controls{margin:0 2px 6px 4px}
+.calendar-stepper .icon-button{color:var(--ink);background:transparent;border-radius:50%}
+.calendar-stepper .icon-button:active{background:var(--fill)}
+.calendar-stepper svg{width:22px;height:22px;stroke-width:2.2}
+.calendar-grid,.week-page{column-gap:0}
+.calendar-grid{row-gap:2px}
+.calendar-grid .calendar-day{min-height:44px;aspect-ratio:auto;border-radius:24px;font-weight:400;font-size:clamp(17px,1.25rem,23px);letter-spacing:-.0225em}
+.calendar-day.outside{opacity:1;color:var(--muted)}
+.week-day.today:not(.selected) .day-number{text-decoration:underline;text-underline-offset:3px}
+.week-day.selected .weekday-name{opacity:1}
+.week-day,.calendar-day{font-variant-numeric:tabular-nums}
+.week-day.selected,.calendar-day.selected{box-shadow:none}
+.week-day:focus-visible,.calendar-day:focus-visible{outline-offset:-3px}
+.calendar-dot{opacity:1}
+.dot-taken{width:9px;border-radius:4px}
+.dot-partial{background:transparent;border:1.5px solid currentColor;width:7px;height:7px}
+.dot-missed{border-radius:1px;transform:rotate(45deg)}
+
+/* Compact iPhone toolbar, glass command groups, inset grouped content. */
+#screen-reminders,#screen-calendar,#screen-settings{margin-inline:calc(16px - var(--pad))}
+.screen-header{min-height:54px}
+#screen-reminders .screen-header,#screen-calendar .screen-header{align-items:flex-start;padding-bottom:10px;margin-bottom:8px}
+:is(#screen-reminders,#screen-calendar) .screen-header h1{letter-spacing:.012em;line-height:1.206}
+#screen-settings{margin-inline:calc(20px - var(--pad))}
+#screen-settings .screen-header{margin-inline:-4px}
+#screen-settings :is(.prefs-body,.transfer-disclosure){border-radius:26px}
+#screen-settings .prefs-body .field-row{letter-spacing:-.025em}
+#screen-settings .prefs-body .field-row:not(:first-child){position:relative;border-top:none}
+#screen-settings .prefs-body .field-row:not(:first-child)::before{
+  content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--hairline);pointer-events:none
+}
+
+#screen-settings .screen-header{margin-block:0 12px}
+#screen-settings .form-section,#screen-settings .transfer-disclosure{padding-block:0;margin-bottom:22px}
+#screen-settings .form-section{background:none;box-shadow:none;padding-inline:0}
+#screen-settings .form-section h2{margin:0 16px 8px;white-space:normal;overflow-wrap:anywhere;line-height:1.294;font-weight:600}
+#screen-settings .prefs-body{
+  background:var(--surface);padding-inline:16px;border-radius:var(--radius-card);
+}
+#screen-settings .prefs-body .field-row{
+  min-height:52px;padding-block:4px;line-height:1.294;font-weight:400;border-bottom:0;border-top:.5px solid var(--hairline)
+}
+#screen-settings .prefs-body .field-row:first-child{border-top:0}
+#screen-settings .field-row:has(small:not([hidden])){min-height:68px;padding-block:10px}
+#screen-settings .prefs-body .theme-switch{margin:0 0 10px}
+#screen-settings .prefs-body:has(.theme-switch){padding-top:12px}
+#language-select{border:0;color:var(--muted);background-color:transparent;padding-left:0}
+#screen-settings .transfer-disclosure :is(summary,button){min-height:52px;font-weight:400}
+#screen-settings .disclosure-row:last-of-type{border-bottom:0}
+/* Equal cells keep both symbols centered as Edit changes into Done. */
+.med-header-actions{
+  display:grid;grid-auto-flow:column;grid-auto-columns:52px;gap:0;padding:0;
+  background:var(--chrome);border-radius:24px;box-shadow:var(--chrome-shadow)
+}
+.med-header-actions:has(#edit-meds[hidden]){grid-auto-columns:44px}
+.med-header-actions .icon-button.utility-action{
+  width:100%;height:44px;padding:0;place-items:center;box-shadow:none;border:0;border-radius:24px
+}
+.med-header-actions .icon-button.utility-action:not([aria-pressed=true]){
+  background:transparent;color:var(--glass-ink)
+}
+.med-header-actions .icon-button.utility-action svg{display:block;width:24px;height:24px}
+
+
+.medicine-chip{background:var(--surface);border-color:transparent;color:var(--ink)}
+.medicine-chip.selected,[data-theme=dark] .medicine-chip.selected{border-color:transparent}
+.dose-heading h2{line-height:1.25;font-weight:650}
+.dose-heading span,.dose-detail,.med-list-description{font-size:.9375rem;font-weight:400}
+.dose-copy strong,.med-list-main .med-list-text strong{font-weight:600}
+.dose-row+.dose-row{border-top-width:.5px}
+.med-list-row:not(.editing){gap:10px}
+.meds-list:has([data-times="3"]) .med-list-row :is(.med-list-text,.med-list-description){padding-right:74px}
+.meds-list .med-list-description{font-size:.9375rem;line-height:1.33}
+.calendar-card{border-radius:26px}
+.calendar-grid .calendar-day:is(.selected,.today:not(.selected)){isolation:isolate;background:none}
+.calendar-grid .calendar-day:is(.selected,.today:not(.selected))::before{
+  content:"";position:absolute;inset:0;margin:auto;z-index:-1;
+  width:min(38px,100%);aspect-ratio:1;border-radius:50%;background:var(--date-fill)
+}
+.calendar-grid .calendar-day.selected{--date-fill:var(--ink);color:var(--surface);font-weight:500}
+.week-day.selected,.moving-day.selected{background:var(--ink);color:var(--surface)}
+.calendar-grid .calendar-day.today:not(.selected){--date-fill:var(--selection);color:var(--accent-ink)}
+.calendar-grid .calendar-day .calendar-dot{bottom:6px}
+@media(forced-colors:active){.calendar-grid .calendar-day.selected{color:HighlightText;background:Highlight}}
+
+.calendar-day.selected,.week-day.selected{font-weight:600}
+.week-day{border-radius:24px}
+.calendar-weekdays,.week-day .weekday-name{font-size:.8125rem;font-weight:500;line-height:1.23}
+.month-disclosure{font-size:var(--body);font-weight:600}
+.sheet:not(.removal-sheet),.sheet.med-editor-sheet{
+  background:var(--sheet-bg);border-radius:38px 38px 0 0;padding:0;box-shadow:0 15px 37.5px #0000002e
+}
+.sheet .editor-group,#style-overlay .collection-row,.sheet .editor-dose-chip:not(.selected){
+  background:var(--sheet-row);border:none;border-radius:20px
+}
+.sheet .editor-field{min-height:52px;padding-block:4px}
+.sheet .editor-field input:not([type=checkbox]),.sheet .editor-field select{
+  background-color:transparent;border-color:transparent;font-size:var(--body)
+}
+.sheet .editor-field input:focus-visible,.sheet .editor-field select:focus-visible{background-color:var(--fill)}
+.sheet .editor-reminder{min-height:68px;padding-block:10px}
+.sheet :is(.shape-option,.layout-option,.color-option):not(.selected){background:var(--sheet-row);border:0}
+.sheet .editor-dose-chip{border-radius:20px}
+.sheet .shape-option,.sheet .layout-option{font-weight:500;border-radius:16px}
+.sheet-header.round-sheet-header{
+  position:relative;flex:none;padding:16px 16px 10px;touch-action:pan-x pinch-zoom;
+  user-select:none;-webkit-user-select:none
+}
+.sheet-header.round-sheet-header::before{
+  content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:60px;height:4px;border-radius:2px;background:currentColor;opacity:.2;pointer-events:none
+}
+.sheet-header.round-sheet-header h2{font-weight:590;letter-spacing:-.025em;line-height:1.294}
+.sheet-header .round-action svg{width:24px;height:24px;stroke-width:2}
+.sheet-header .round-action{box-shadow:var(--chrome-shadow)}
+.sheet-backdrop:not(#remove-med-sheet){background:#0003}
+[data-theme=dark] .sheet-backdrop:not(#remove-med-sheet){background:#0008}
+.sheet-backdrop.closing .sheet:not(.removal-sheet){animation:sheet-slide-down .245s ease-in both}
+@keyframes sheet-slide-down{to{transform:translateY(100%)}}
+.sheet .editor-group,#style-overlay .collection-row{border-radius:26px}
+
+#style-overlay .collection-row{min-height:68px}
+.collection-row span{font-size:var(--body)}
+.collection-row b{font-weight:600}
+.editor-time-block .wheel-highlight{height:36px;border-radius:10px;border:none;background:var(--fill)}
+/* Keep the time-wheel controller's existing 46px snap step centered. */
+.editor-time-block .time-wheel-shell,.editor-time-block .time-wheel{height:215px}
+.editor-time-block .time-wheel{padding-block:84.5px}
+.editor-time-block .wheel-item,.editor-time-block .wheel-item.selected,.editor-time-block .wheel-colon{font-size:1.4375rem;font-weight:430}
+#remove-med-sheet{align-items:center;justify-content:center}
+#remove-med-sheet .removal-sheet,#secure,#stale{
+  width:min(300px,calc(100% - 32px));border-radius:36px;background:var(--elevated);
+  border:none;box-shadow:var(--floating-shadow);color:var(--ink)
+}
+#remove-med-sheet .removal-sheet{padding:0;animation:confirm-in .19s ease-out both}
+#remove-med-sheet.closing .removal-sheet{animation:confirm-in .16s ease-in reverse both}
+@keyframes confirm-in{from{transform:scale(1.055);opacity:0}to{transform:none;opacity:1}}
+#remove-med-sheet .sheet-body{padding:22px 14px 14px;display:flex;flex-direction:column;gap:8px}
+#remove-title{font-size:var(--body);font-weight:600;line-height:1.294;letter-spacing:-.025em;text-align:start;margin:0 8px 16px;overflow-wrap:anywhere}
+#remove-med-sheet .sheet-body button{margin:0;min-height:48px;line-height:1.25;padding:10px;border-radius:24px;background:var(--fill);font-weight:500}
+#remove-med-sheet #cancel-remove-med{color:var(--ink);font-weight:600}
+#secure h2,#stale p,#alert-title{font-size:var(--body);font-weight:600}
+#reminder-alert{border:0;border-radius:24px;box-shadow:var(--floating-shadow);background:var(--elevated)}
+/* Reflow groups independently of the size and perspective of the blister. */
+.sheet{container:sheet / inline-size}
+@container screen (max-width: 20rem) {
+  .dose-row{--clock:1.64rem}
+  .dose-body{--gutter:11px;--gap:9px}
+  .dose-heading h2{font-size:1.125rem}
+  .dose-heading span{font-size:.8125rem}
+  .dose-copy strong{font-size:1rem}
+  .dose-copy span{font-size:.8125rem}
+  #screen-settings .prefs-body{padding-inline:12px}
+  .theme-switch button{padding-inline:3px}
+  .calendar-card{padding-inline:5px}
+  .month-disclosure{font-size:1rem;overflow-wrap:anywhere}
+  .calendar-day{font-size:1rem}
+}
+@container sheet (max-width:22rem) {
+  .shape-options,.layout-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .editor-count-row{flex-wrap:wrap;gap:7px}
+  .dose-segments{flex:1 0 142px}
+  .editor-field,.editor-section-title{gap:7px}
+  .editor-field:not(.editor-reminder)>span:first-child{min-width:32%}
+  .editor-group{padding-inline:12px}
+  .layout-option{font-size:.9375rem}
+  .schedule-weekdays{gap:1px}
+}
+@container screen (max-width:16.5rem) {
+  .screen-header{flex-wrap:wrap;gap:8px}
+  .screen-header h1,#today-date{font-size:1.2rem}
+  .today-heading{flex-basis:65%}
+  .dose-heading{display:grid;gap:4px;margin-block:14px 10px}
+  .dose-heading h2{font-size:1.05rem}
+  .dose-heading span{max-width:none;text-align:start}
+  .dose-row{grid-template-columns:minmax(0,1fr) 36px;gap:7px;--clock:1.35rem}
+  .dose-copy{grid-column:1/-1}
+  .dose-mark{grid-column:2;grid-row:1}
+  .dose-row time small{display:inline;margin-left:6px}
+  .dose-copy span{display:inline}
+  .progress-area{flex-wrap:wrap;gap:2px 6px}
+  #screen-settings .theme-switch{display:flex;flex-direction:column;align-items:stretch}
+  #screen-settings .field-row:has(select){display:grid;grid-template-columns:minmax(0,1fr)}
+  .field-row select{max-width:100%;width:100%}
+  .settings-header h1{grid-column:2/-1;text-align:left}
+  .calendar-controls{flex-wrap:wrap}
+  .calendar-stepper{margin-left:auto}
+  .month-disclosure{overflow-wrap:anywhere}
+  .week-day .weekday-name,.calendar-weekdays{font-size:clamp(12px,.68rem,15px)}
+  .week-day .day-number,.calendar-day{font-size:clamp(17px,1rem,23px)}
+  .meds-list .med-clock-list{flex-wrap:wrap;row-gap:6px}
+  .meds-list .med-clock-list .clock-display{padding-left:0;margin-left:0;border-left:none}
+  .meds-list .med-clock-list{column-gap:12px}
+  .med-list-row,.med-list-row.editing{height:auto}
+  .med-list-row .med-list-main .med-list-description{white-space:normal}
+  .meds-list .med-list-row.editing{padding-top:46px;padding-inline:12px}
+  .meds-list .med-list-row.editing .list-remove.icon-button{top:0;left:4px;bottom:auto}
+  .meds-list .med-list-row.editing .med-order-controls{top:0;right:4px;bottom:auto;flex-direction:row}
+  .meds-list .med-list-row.editing :is(.med-list-text,.med-list-description){margin-left:0;padding-right:0}
+  .transfer-disclosure summary,.transfer-disclosure button{overflow-wrap:anywhere}
+}
+@container sheet (max-width:17rem) {
+  .sheet-header.round-sheet-header{gap:8px;grid-template-columns:44px minmax(0,1fr) 44px;padding:16px 14px 8px}
+  .sheet-header.round-sheet-header h2{font-size:min(1rem,23px)}
+  .sheet-subtitle{font-size:min(.875rem,19px)}
+  .editor-dose-times{grid-template-columns:1fr}
+  .editor-dose-chip{display:flex;justify-content:space-between;align-items:center;padding:8px}
+  .editor-dose-chip small{font-size:.8rem}
+  .editor-dose-chip strong{font-size:.88rem}
+  .editor-field:not(.editor-reminder),.field-row,.editor-section-title,.editor-course summary{flex-direction:column;align-items:stretch;text-align:left;gap:5px;padding-block:12px}
+  .editor-appearance-value{white-space:normal;flex-wrap:wrap}
+  .editor-field input:not([type=checkbox]),.editor-field input[type=date],.editor-field select,.field-row select{width:100%;max-width:100%;text-align:left}
+  .schedule-weekdays{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .editor-time-block .wheel-item,.editor-time-block .wheel-item.selected,.editor-time-block .wheel-colon{font-size:min(1.7rem,34px)}
+  .editor-time-block .time-wheel-shell{gap:4px}
+  .editor-field strong,.editor-course summary,.count-field,.option-heading h3,.editor-appearance-value,.sheet-body h2{overflow-wrap:anywhere}
+  .shape-option,.layout-option{font-size:.8rem;white-space:normal}
+  .color-options{grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}
+  .sheet-header.round-sheet-header>div{min-width:0}
+}
+/* iPhone horizontal 3-tab bar. Only the separate selection lens stretches.
+   Keep the original SVG viewBoxes and never animate their aspect ratio. */
+.glass-nav,[data-theme=dark] .glass-nav{
+  --nav-pad:4px;--nav-vpad:4px;
+  width:min(346px,calc(100% - 32px));height:var(--nav-height);bottom:var(--gutter);
+  background:var(--chrome);border:0;box-shadow:var(--floating-shadow);
+  -webkit-backdrop-filter:blur(20px) saturate(155%);backdrop-filter:blur(20px) saturate(155%);
+}
+.nav-liquid-lens,[data-theme=dark] .nav-liquid-lens{background:var(--lens);box-shadow:none;border:0}
+.nav-item,[data-theme=dark] .nav-item{gap:2px;color:var(--ink);font-weight:550;line-height:1.16;transition:color .16s}
+.nav-item.active,[data-theme=dark] .nav-item.active{color:var(--accent-ink);font-weight:600}
+.nav-item:active{transform:none}
+.nav-item svg{display:block;width:24px;height:24px;flex:none;aspect-ratio:1;stroke-width:1.9;fill:none}
+.nav-item:focus-visible{outline-offset:-3px}
+@media (max-width:350px){.glass-nav,[data-theme=dark] .glass-nav{width:calc(100% - 16px)}}
+
+.nav-item span{font-size:clamp(12px,.75rem,15px);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){.nav-item span{font-size:clamp(12px,.75rem,13px)}}
+@media(max-height:500px) and (orientation:landscape){
+  :root{--nav-height:54px;--gutter:max(5px,env(safe-area-inset-bottom))}
+  .nav-item{flex-direction:row;gap:5px}
+  .sheet .sheet-body{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .sheet-header.round-sheet-header{padding-block:14px 6px}
+  .mobile-shell,.sheet{max-width:min(var(--screen-max),calc(100% - 2 * max(env(safe-area-inset-right),env(safe-area-inset-left))))}
+}
+:root.high-contrast{
+  --muted:#273b33;--ink:#07150e;--accent:#004e36;--accent-ink:#00442c;--hairline:#79877e;
+  --field-line:#79877e;--switch-off:#626b66;--switch-on:#006444;--warm:#743e04;
+  --selection-line:var(--accent);--chrome:var(--surface);--schedule-line:var(--accent)
+}
+:root.high-contrast[data-theme=dark]{
+  --muted:#e3e7e5;--ink:#ffffff;--accent:#abffda;--accent-ink:#b6ffe0;--hairline:#9ea8a3;
+  --field-line:#9ea8a3;--switch-off:#72797c;--switch-on:#227c57;--warm:#ffe1a3;
+  --selection-line:var(--accent);--chrome:var(--surface);--schedule-line:var(--accent)
+}
+.high-contrast :is(.dose-card,.calendar-card,.med-list-row,.icon-button.utility-action,.glass-nav,.prefs-body,.ios-switch>span){
+  outline:1px solid var(--hairline);outline-offset:-1px
+}
+.high-contrast :is(.medicine-chip.selected,.nav-liquid-lens,.schedule-weekdays button.selected){box-shadow:inset 0 0 0 2px var(--accent)}
+.high-contrast .calendar-dot{opacity:1}
+:root.high-contrast .glass-nav{background:var(--surface)}
+:root.high-contrast .nav-liquid-lens{background:var(--lens)}
+:root.high-contrast .nav-item.active{color:var(--accent-ink)}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root,:root[data-theme=dark]{--chrome:var(--surface)}
+  :root .glass-nav{background:var(--surface)}
+  :root .nav-liquid-lens{background:var(--lens)}
+  :root .nav-item.active{color:var(--accent-ink)}
+  .glass-nav,.sheet-backdrop,#reminder-alert,dialog::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .sheet-backdrop,.sheet-backdrop:not(#remove-med-sheet),dialog::backdrop{background:#000b!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root,:root[data-theme=dark]{--chrome:var(--surface)}
+}
+@media(forced-colors:active){
+  .ios-switch>span,.calendar-day.selected,.week-day.selected,.nav-liquid-lens,[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+  .ios-switch>span::before,.calendar-dot{background:ButtonText;forced-color-adjust:none}
+  .is-taken .dose-mark svg{color:CanvasText}
+}
+#screen-settings .theme-switch{margin:0 0 14px}
+#screen-settings .field-row{margin:0}
+.sheet-body{scrollbar-gutter:auto}
+#screen-settings .form-section>.field-row:last-child{padding-block:10px}
+.sheet .editor-field input,.sheet .editor-field select{scroll-margin-block:14px}
+#secure,#stale{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow:auto}
+html.high-contrast :focus-visible{outline:3px solid var(--accent-ink);outline-offset:1px}
+.moving-day .calendar-dot.dot-taken{left:calc(50% - 4.5px)}
+.moving-day .calendar-dot.dot-partial{left:calc(50% - 3.5px)}
+.dose-heading>span{min-width:0;overflow-wrap:anywhere}
+:lang(de) .dose-heading{display:grid;grid-template-columns:1fr;gap:3px;padding-block:6px}
+:lang(de) .dose-heading>span{max-width:none;text-align:left}
+@container screen (max-width:16.5rem){
+  .medicine-chip{max-width:calc(100% - 4px);padding:10px 12px}
+  .medicine-chip-text{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.16;text-align:left}
+  .medicine-strip{align-items:center}
+}

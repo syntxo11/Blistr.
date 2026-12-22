@@ -1,0 +1,42 @@
+/* Blistr app surfaces. Card art and the pack controller keep their own metrics. */
+/* Apple iOS 27 grouped, label, material and separator roles. Text used for
+   medication state keeps a contrast-safe Blistr tint on both surfaces. */
+:root {
+  --grade-0:#57585c;--grade-1:#176744;--grade-2:#005dab;--grade-3:#7133a8;--grade-4:#875106;
+  --bg:#f2f2f7; --surface:#ffffff; --surface-soft:#e5e5ea; --ink:#000000;
+  --muted:#606066; --hairline:rgb(0 0 0 / 12%); --field-line:#c6c6c8; --field-bg:var(--surface);
+  --accent:#00694e; --accent-ink:#006246; --calendar-pick:#007256;
+  --selection:#d5f3e7; --selection-line:#85d4b8; --warm:#885018; --danger:#be252a;
+  --schedule-fill:#dbefe4; --schedule-ink:#165d44; --schedule-line:#a8d1bc;
+  --switch-on:#34c759; --switch-off:#bdbdc2; --segment:#fff;
+  --fill:rgb(118 118 128 / 12%); --wheel-fill:var(--fill); --wheel-line:transparent;
+  --accent-soft:var(--selection); --elevated:#fff; --sheet-bg:var(--bg); --sheet-row:var(--surface);
+  --chrome:rgb(255 255 255 / 76%); --lens:#e6e6e9; --glass-ink:#1a1a1a;
+  --rim:inset 1.25px 0 0 -.75px #0002,inset -1.25px 0 0 -.75px #0002,
+    inset 0 1px 1.5px -.5px #fff,inset 0 -1px 1.5px -.5px #fffd;
+  --chrome-shadow:var(--rim),0 8px 15px #00000005,0 1px 4px #00000008;
+  --floating-shadow:var(--rim),inset 0 4px 8px -4px #fff9,inset 0 -4px 8px -4px #fff8,0 0 .3px .3px #0002,0 18px 48px -12px #0003;
+  --card-shadow:none; --radius-card:20px;
+  --page-background:var(--bg); --shell-outside:#e5e5ea;
+  --body:1.0625rem; --footnote:.8125rem; --caption:.75rem;
+  --nav-height:62px; --gutter:max(12px,env(safe-area-inset-bottom));
+  font-size:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  scroll-padding-block:12px calc(var(--nav-height) + var(--gutter) + 18px);
+}
+:root[data-theme=dark] {
+  --grade-0:#cbd1d7;--grade-1:#87e3ae;--grade-2:#81c9ff;--grade-3:#cca0ff;--grade-4:#ffc869;
+  --bg:#000000; --surface:#1c1c1e; --surface-soft:#2c2c2e; --ink:#ffffff;
+  --muted:#a2a2ab; --hairline:rgb(255 255 255 / 12%); --field-line:#38383a; --field-bg:var(--surface);
+  --accent:#72e6ba; --accent-ink:#87e8c2; --calendar-pick:#216b52;
+  --selection:#1b4236; --selection-line:#407e68; --warm:#ffdb97; --danger:#ff8c90;
+  --schedule-fill:#2d5042; --schedule-ink:#c6f9e3; --schedule-line:#50866e;
+  --switch-on:#30d158; --switch-off:#48484a; --segment:#636366;
+  --fill:rgb(118 118 128 / 24%); --wheel-fill:var(--fill); --wheel-line:transparent;
+  --accent-soft:var(--selection); --elevated:#2c2c2e; --sheet-bg:#1c1c1e; --sheet-row:#2c2c2e;
+  --chrome:rgb(36 36 38 / 78%); --lens:#3a3a3c; --glass-ink:#ededed;
+  --rim:inset 1.25px 0 0 -.75px #fff2,inset -1.25px 0 0 -.75px #fff2,
+    inset 0 1px 1.5px -.5px #fff3,inset 0 -1px 1.5px -.5px #fff2;
+  --chrome-shadow:var(--rim),0 8px 15px #0000000a;
+  --floating-shadow:var(--rim),inset 0 4px 8px -4px #fff1,inset 0 -4px 8px -4px #fff1,0 0 .3px .3px #0006,0 18px 48px -12px #0007;
+  --page-background:var(--bg); --shell-outside:#111113; --card-shadow:none;
+}

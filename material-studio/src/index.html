@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111719">
+  <meta name="description" content="Окрема лабораторія фізично натхненних оптичних матеріалів Blistr.">
+  <link rel="icon" href="./assets/mark.svg"><title>Blistr / Material Studio</title>
+  <link rel="stylesheet" href="./vendor/focus-blister.css">
+  <link rel="stylesheet" href="./studio.css">
+<link rel="stylesheet" href="./pill-lab.css">
+</head>
+<body>
+  <header class="masthead">
+    <a href="./" class="brand" aria-label="Blistr Material Studio"><img class="brand-mark" alt="" src="./assets/mark.svg">blistr <span class="brand-title">Material Studio</span></a>
+    <nav class="top-nav" aria-label="Режим студії">
+      <button type="button" id="mode-reference" class="mode active" aria-pressed="true">Зразок</button>
+      <button type="button" id="mode-blister" class="mode" aria-pressed="false">Блістер</button>
+      <button type="button" class="mode" id="mode-pills" aria-pressed="false">Таблетки</button>
+      <a class="mode launch-packs" href="./packs.html">Скіни й паки</a>
+    </nav>
+    <div class="mast-meta"><span class="private-note"></span><a href="https://blistr-material-studio.avidjaguar32.chatgpt.site/docs/research.html" class="text-link">Дослідження</a></div>
+  </header>
+  <main class="workbench">
+    <section class="view-panel" aria-label="Інтерактивний перегляд">
+      <div class="view-title">
+        <div><p class="eyebrow">ПЕРЕГЛЯД</p><h1 id="scene-title">Зразок</h1><p id="scene-description">Оригінальний зразок для перевірки оптичних ефектів, без ігрової графіки.</p></div>
+        <button type="button" class="iconish" id="background" aria-label="Змінити фон" title="Змінити фон">◐</button>
+      </div>
+      <div class="stage-wrap" id="stage-wrap" data-tone="light">
+        <button type="button" id="macro-hit" class="horizontal-pockets" hidden>
+          <span id="lens-pocket" class="pack-pocket" aria-hidden="true">
+            <span class="pocket-well"></span>
+            <span class="pocket-pressed"></span>
+            <span class="pocket-film"></span>
+            <canvas width="164" height="164" id="lens-film"></canvas>
+          </span>
+          <canvas width="580" height="580" id="lens-canvas" hidden></canvas>
+        </button>
+        <div class="stage-top"><span class="stage-indicator"><i></i><span id="render-label">Завантаження рушія</span></span><span id="pose-readout">X 0° · Y 0°</span></div>
+        <div id="stage" class="stage" aria-label="Матеріальний зразок: перетягніть для нахилу"></div>
+        <div class="stage-bottom"><span id="stage-hint">Проведи пальцем по поверхні, щоб нахилити її</span><span id="measure-size">—</span></div>
+      </div>
+      <div class="lab-header">
+        <h2 id="lab-title"><span id="form-name">Кругла</span><span id="form-label">База</span></h2>
+        <div id="lab-view" role="group" aria-label="Масштаб перегляду"><button id="lens-view">Комірка</button><button id="sheet-view">Весь блістер</button></div>
+      </div>
+      <div class="lab-toolbar">
+        <button id="press-pill">Витиснути</button>
+        <button id="front-study">Вирівняти</button>
+        <button id="reset-study">Відновити всі</button>
+        <span id="press-index"></span>
+      </div>
+      <div id="quick-angles"></div>
+      <div class="exam-row">
+        <div class="exam-copy"><span class="eyebrow">МАТЕРІАЛ</span><h2 id="material-title">Spectral depth</h2><p id="material-description"></p></div>
+        <button id="edit" class="subtle">Редагувати шари</button>
+      </div>
+    </section>
+    <aside id="inspector" class="inspector" aria-label="Редактор матеріалів">
+
+      <section class="study-controls" aria-label="Вигляд таблетки">
+       <div id="samples" class="horizontal-pockets" role="group" aria-label="Основний набір і варіанти"></div>
+       <div id="classic-colors">
+         <h3>Колір <span id="color-name"></span></h3>
+         <div id="colors" role="group" aria-label="Колір вибраної форми"></div>
+       </div>
+       <button id="effects-toggle" role="switch" aria-checked="false" aria-controls="effects">Додаткові ефекти<span aria-hidden="true"></span></button>
+       <div id="effects" hidden>
+       <h3>Покриття</h3><div class="choices" id="coats"></div>
+       <h3>Розрив фольги</h3><div class="choices" id="rupture"></div>
+       <label for="phase">Етап натискання <output id="phase-label">0%</output></label>
+       <input id="phase" type="range" min="0" max="100" step="1" value="0">
+       <label for="well-depth">Глибина комірки <output id="depth-label">100%</output></label>
+       <input id="well-depth" type="range" min="0" max="135" step="1" value="100">
+       <button id="repeat-study">Повторити анімацію</button>
+       </div>
+      </section>
+      <nav class="tabs" aria-label="Розділи редактора">
+       <button data-tab="styles" aria-pressed="true">Стилі</button><button data-tab="layers" aria-pressed="false">Шари</button><button data-tab="settings" aria-pressed="false">Сцена</button><button data-tab="saved" aria-pressed="false">Збережені</button>
+      </nav>
+      <section id="styles" class="page">
+       <div class="section-head"><h3>Колекція</h3><button id="dice" class="subtle">⤨ Змішати</button><button class="subtle" id="reset-material">Скинути</button></div>
+       <select id="preset" aria-label="Базовий пресет"></select>
+       <button id="art-edit" class="subtle">Глибина й переливи арту ↗</button><div id="preset-grid"></div>
+      </section>
+      <section id="layers" class="page" hidden>
+       <div class="section-head"><h3>Шари</h3><button class="subtle" id="undo" disabled>↶ Скасувати видалення</button></div>
+       <div id="layer-tabs" class="layer-tabs"></div>
+       <div id="restore"></div>
+       <label class="stacked mini"><span>Перегляд</span><select id="isolate" aria-label="Ізоляція шару"></select></label>
+       <div id="layer-description"></div>
+       <div id="print-controls"></div>
+       <div id="region-controls"></div>
+      </section>
+      <section id="settings" class="page" hidden>
+       <div id="exposure"></div>
+       <details class="subdetails" open id="object-details"><summary>Куполи, таблетки й друк</summary><div id="object-controls"></div></details>
+       <details class="subdetails"><summary>Камера та інерція</summary><div id="optic-controls"></div></details>
+       <details class="subdetails"><summary>Нахил та датчик руху</summary>      <div class="pose-tools">
+        <div class="angle-row" aria-label="Задані кути">
+          <button type="button" class="chip is-selected" data-pose="0,0">Фронт</button><button type="button" class="chip" data-pose="0,-24">Ліворуч</button><button type="button" class="chip" data-pose="0,24">Праворуч</button><button type="button" class="chip" data-pose="-22,0">Вгору</button><button type="button" class="chip" data-pose="22,0">Вниз</button><button type="button" class="chip" data-pose="-18,23">Діагональ</button>
+        </div>
+        <div class="range-pair">
+          <label class="pose-slider"><span>Нахил X <output id="xout">0°</output></span><input id="pose-x" aria-label="Нахил X" type="range" min="-23" max="23" value="0" step="1"></label>
+          <label class="pose-slider"><span>Нахил Y <output id="yout">0°</output></span><input id="pose-y" aria-label="Нахил Y" type="range" min="-26" max="26" value="0" step="1"></label>
+        </div>
+        <div class="tool-row">
+          <label class="check-control"><input id="pin-pose" type="checkbox"><span>Утримувати нахил</span></label>
+          <button type="button" id="motion" class="subtle">Нахил пристрою</button>
+          <button type="button" id="explode" class="subtle" aria-pressed="false">Розділити шари</button>
+          <button type="button" id="phone-frame" class="subtle" aria-pressed="false">390 px</button>
+        </div>
+        <p id="motion-status" class="hint" role="status"></p>
+      </div>
+</details>
+      <section class="pack-controls" id="pack-controls" hidden aria-label="Зразки геометрії Focus V5">
+        <div class="pack-header">
+          <div><div class="pack-name" id="pack-name">Specimen 01</div><div class="pack-subtitle" id="pack-description">12 кишень · Focus V5 geometry</div></div>
+          <div class="pack-actions"><button class="subtle" id="baseline" type="button" aria-pressed="false">Focus v5</button><div class="pagination"><button id="pack-prev" type="button" aria-label="Попередній блістер">‹</button><button id="pack-next" type="button" aria-label="Наступний блістер">›</button></div></div>
+        </div>
+        <div class="pack-options">
+          <label>Форма<select id="pack-shape" aria-label="Форма таблетки"><option value="round">Кругла</option><option value="oblong">Довгаста</option><option value="capsule">Капсула</option><option value="softgel">Softgel</option></select></label>
+          <label>Кишені<select id="pack-count" aria-label="Кількість кишень"></select></label>
+          <label>Колонки<select id="pack-layout" aria-label="Кількість колонок"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <label class="stacked" id="original-foil-row" hidden><span>Фініш оригінального Focus</span><select id="original-foil"><option value="holo">Prism</option><option value="silver">Satin</option><option value="pearl">Pearl</option></select></label>
+        <div class="pack-status-row"><strong id="pack-confirmed">0 / 12 · тестові натискання</strong><button id="reset-pills" class="subtle" type="button">Відновити</button><button id="gesture-test" class="subtle" type="button">Тест жестів</button></div>
+        <p class="hint" id="pack-test-status">Пробні дані, не прийом реальних ліків. Торкнися таблетки, щоб побачити розрив фольги. Перетягування не підтверджує дозу.</p>
+      </section>
+      <details class="diag">
+        <summary><span>Діагностика та перевірка</span><span class="muted">Заміри, а не обіцянки</span></summary>
+        <div class="diag-content">
+          <dl class="stats">
+            <div><dt>Рендерер</dt><dd id="renderer-stat">—</dd></div>
+            <div><dt>Поверхні</dt><dd id="surfaces-stat">—</dd></div>
+            <div><dt>Оціночна пам'ять*</dt><dd id="memory-stat">—</dd></div>
+            <div><dt>Рендери шарів</dt><dd id="draw-stat">—</dd></div>
+          </dl>
+          <div id="fallback-reason" class="notice" hidden></div>
+          <div class="benchmark-actions"><label>Якість<select id="quality" aria-label="Якість рендерингу"><option value="quality">High</option><option selected value="balanced">Balanced</option><option value="eco">Economy</option></select></label><button type="button" id="benchmark" class="primary">Тест руху · 6 с</button><button type="button" id="cpu-test" class="subtle">CPU · 24 позиції</button><button type="button" id="export-benchmark" class="subtle" disabled>JSON</button></div>
+          <p class="hint">Тест за фіксованою траєкторією, із заміром фактичного часу між кадрами, CPU submission і GPU timer за наявності. 390 px — вузький перегляд, не фізичний iPhone.</p>
+          <div id="benchmark-result" role="status" class="benchmark-result">Ще не запускали.</div>
+          <p class="hint">*Текстури та видимі буфери за розміром; не повний обсяг VRAM браузера.</p>
+        </div>
+      </details>
+
+      </section>
+      <section id="saved" class="page" hidden>      <section class="save-panel" aria-label="Збереження стилів">
+        <h3>Власні стилі</h3>
+        <label class="stacked"><span>Назва стилю</span><input id="style-name" type="text" maxlength="64" placeholder="My material"></label>
+        <div class="save-row"><button type="button" class="primary" id="save-style">Зберегти стиль</button><button type="button" class="subtle" id="export-style">Експорт JSON</button></div>
+        <div class="save-row"><label class="stacked saved-selector"><span>Збережені в цьому браузері</span><select id="saved-styles" aria-label="Збережені стилі"><option value="">— Порожньо —</option></select></label><button type="button" class="subtle" id="load-style" disabled>Відкрити</button></div>
+        <div class="tool-row"><button type="button" id="import-style" class="subtle">Імпорт JSON</button><button type="button" id="remove-style" class="subtle" disabled>Видалити вибраний</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+        <p class="hint" id="save-status" role="status">Зберігаються параметри, не скриншоти. Експорт переноситься між пристроями.</p>
+      </section>
+</section>
+    </aside>
+  </main>
+  <footer class="footer"><span>Blistr Material Studio · original research prototype</span><span>Основний Blistr не змінено.</span><a href="https://blistr-material-studio.avidjaguar32.chatgpt.site/docs/research.html">Джерела, архітектура й тести</a><a href="../inside.html">How Blistr works</a><a href="./licenses/Daniel-Ilett-MIT.txt">Daniel Ilett · MIT</a><a href="./assets/goellner/README.txt">Simon Goellner · GPL</a></footer>
+  <script src="./vendor/focus-pack.js"></script>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>

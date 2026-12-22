@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uk"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15191b">
+<link rel="icon" href="./assets/mark.svg">
+<title>Скіни й паки · Blistr Material Studio</title>
+<link rel="stylesheet" href="./layout-editor.css">
+<script type="module" src="./layout-editor.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></symbol>
+ <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v3"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.8 7M3 4v7h7"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L9 15M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 6h14m-14 12h14M10 12h4m-2-2v4"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 7h1m4 0h1m-6 5h1m4 0h1m-6 5h1m4 0h1" stroke-width="2.8"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h16v17l-8-5-8 5z"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+</svg>
+<header class="top">
+ <a class="brand" href="./#blister" aria-label="Назад до Material Studio"><svg><use href="#i-back"/></svg><img src="./assets/mark.svg" alt=""><b>blistr</b><span>Material Studio</span></a>
+ <div class="crumb"><span> / </span>Скіни й паки</div>
+ <div class="tools">
+  <button class="icon" id="undo" aria-label="Скасувати" title="Скасувати"><svg><use href="#i-undo"/></svg></button>
+  <button class="icon" id="redo" aria-label="Повторити" title="Повторити"><svg><use href="#i-redo"/></svg></button>
+  <span class="divider"></span>
+  <button id="manage" aria-label="Зберегти та керувати макетами"><svg><use href="#i-save"/></svg><span>Макети</span></button>
+  <a id="transfer" target="_blank" rel="noopener noreferrer" title="Застосувати макет у Blistr у цьому браузері">У Blistr <svg><use href="#i-link"/></svg></a>
+ </div>
+</header>
+<main data-pane="properties">
+ <section id="canvas" aria-label="Інтерактивне прев’ю">
+  <div class="viewport">
+   <div class="device"><svg><use href="#i-phone"/></svg>
+    <select id="device" aria-label="Розмір екрана"><option value="390">390 × 844</option><option value="320">320 × 568</option><option value="375">375 × 667</option><option value="430">430 × 932</option></select>
+   </div>
+   <div class="segment" id="language"><button data-lang="uk" aria-pressed="true">UA</button><button data-lang="en" aria-pressed="false">EN</button></div>
+   <button id="theme" class="icon" title="Змінити тему" aria-label="Світла тема" aria-pressed="false"><svg><use href="#i-sun"/></svg></button>
+   <button id="expand" class="icon" title="Розгорнути" aria-label="Розгорнути прев’ю" aria-pressed="false"><svg><use href="#i-expand"/></svg></button>
+  </div>
+  <div id="board">
+   <div id="screen"><iframe id="preview" title="Тестова колекція Blistr" src="./collection-preview.html"></iframe></div>
+  </div>
+  <div class="caption"><i></i><span id="demo-caption">Тестова колекція</span><button id="restart" title="Скинути прев’ю" aria-label="Скинути прев’ю"><svg><use href="#i-reset"/></svg></button></div>
+ </section>
+ <div id="switch-pane" class="segment"><button data-pane="scene">Екран і порядок</button><button data-pane="properties" aria-pressed="true">Оформлення</button></div>
+ <aside id="scene">
+  <section class="pages">
+   <h2>Екрани</h2>
+   <div id="pages">
+    <button data-page="shop" aria-pressed="true"><svg><use href="#i-bag"/></svg>Паки</button>
+    <button data-page="library"><svg><use href="#i-grid"/></svg>Колекція</button>
+    <button data-page="reward"><svg><use href="#i-card"/></svg>Перегляд скіна</button>
+   </div>
+  </section>
+  <section id="sample">
+   <h2>Зразок</h2>
+   <div class="segment" id="version" role="group" aria-label="Версія Blistr"><button data-version="current" aria-pressed="true">Поточна</button><button data-version="v31" aria-pressed="false">v31</button></div>
+   <label id="skin-field" hidden>Скін<select id="skin"></select></label>
+   <label id="shape-field" hidden>Форма<select id="shape"><option value="round">Кругла</option><option value="oblong">Довгаста</option><option value="capsule">Капсула</option><option value="softgel">Softgel</option></select></label>
+   <label class="toggle">Два блістери<input id="multiple" type="checkbox" role="switch"></label>
+   <p id="demo-tip">Зміни в прев’ю не впливають на профіль Blistr.</p>
+  </section>
+  <section><h2>Порядок блоків</h2><div id="blocks"></div></section>
+  <a class="secondary" href="./#blister" id="materials">Редактор матеріалів <svg><use href="#i-link"/></svg></a>
+ </aside>
+ <aside id="properties">
+  <div class="prop-title"><h1 id="page-title">Паки</h1>
+   <button class="icon" id="reset" title="Стандартний вигляд усіх екранів" aria-label="Стандартний вигляд усіх екранів"><svg><use href="#i-reset"/></svg></button>
+  </div>
+  <div id="inspector"></div>
+ </aside>
+</main>
+<dialog id="layouts" aria-labelledby="modal-title">
+ <form method="dialog"><h1 id="modal-title">Мої макети</h1><button aria-label="Закрити">×</button></form>
+ <form id="save-form"><input id="layout-name" placeholder="Назва макета" aria-label="Назва макета" maxlength="48" required><button>Зберегти</button></form>
+ <div id="saved"></div>
+ <div class="files"><button id="export">Експорт JSON</button><button id="import">Імпорт JSON</button><input id="file" hidden type="file" accept=".json,application/json"></div>
+ <p>Макети зберігаються у цьому браузері. «У Blistr» відкриє застосунок і попросить підтвердити зміни на цьому пристрої.</p>
+ <p id="dialog-message" role="status"></p>
+</dialog>
+<output id="message" popover="manual" role="status"></output>
+</body></html>

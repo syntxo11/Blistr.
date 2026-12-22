@@ -1,0 +1,64 @@
+<!doctype html><html lang="uk" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blistr · Колекція</title>
+<style>
+/* Blistr Focus — restored v51 light / graphite palette and rounded-rectangle surfaces. */
+:root{color-scheme:light;--bg:#f9fbf9;--page-background:#f9fbf9;--surface:#fff;--surface-soft:#f0f6f1;--shell-outside:#edf1ed;--ink:#24352f;--muted:#65766d;--hairline:#e4ece6;--field-bg:#f9fbf9;--field-line:#dfe7e1;--accent:#277d5e;--accent-ink:#277d5e;--accent-soft:#e7f1eb;--selection:#e7f1eb;--selection-line:#b9d9c4;--calendar-pick:#2c8e67;--schedule-fill:#e7f1eb;--schedule-ink:#277d5e;--schedule-line:#bfdccc;--switch-on:#2c8e67;--switch-off:#b0b3b5;--wheel-fill:#edf3ee;--wheel-line:#dfe7e1;--warm:#965d31;--danger:#a65042;--shadow:0 12px 35px #385d471b;--card-shadow:0 4px 18px #385e4510;--screen-max:462px;--pad:20px;--nav-height:70px;--radius-card:19px;--radius-field:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:16px;font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101114;--page-background:linear-gradient(170deg,#16181b,#101114 65%,#121316);--surface:#24262a;--surface-soft:#34383e;--shell-outside:#08090b;--ink:#f0f1f3;--muted:#a3aab1;--hairline:#383b40;--field-bg:#1a1c20;--field-line:#484c52;--accent:#7ecbab;--accent-ink:#9bdabc;--accent-soft:#2e4e3c;--selection:#35383d;--selection-line:#70777e;--calendar-pick:#51685c;--schedule-fill:#51685c;--schedule-ink:#fff;--schedule-line:#698b78;--switch-on:#45976e;--switch-off:#555b61;--wheel-fill:#3a3e44;--wheel-line:#686e77;--warm:#e9c386;--danger:#f6b2b7;--shadow:0 12px 35px #0006;--card-shadow:none}
+*{box-sizing:border-box}[hidden]{display:none!important}html{min-height:100%;background:var(--shell-outside);scrollbar-gutter:stable}body{margin:0;min-height:100%;color:var(--ink);background:var(--page-background);overscroll-behavior-x:none}
+html,body,#wardrobe{width:100%;height:100%;margin:0;overflow:hidden;scrollbar-gutter:auto;background:var(--bg)}
+#wardrobe{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}</style>
+<link id="current-theme" rel="stylesheet" href="./collection-theme.css">
+<script defer src="./collection-focus.js"></script><script type="module" src="./preview.js"></script>
+</head><body><div id="wardrobe"></div>
+<template id="panel"><div class="packs">
+<header><button id="quit" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12 15.5 19"/></svg></button>
+<nav><button id="shelf" aria-pressed="true">Паки</button><button id="album" aria-pressed="false">Скіни <small id="count"></small></button></nav>
+<button type="button" id="pack-info" aria-haspopup="dialog" aria-controls="pack-rules" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1"/><circle cx="12" cy="7.75" r=".65" fill="currentColor"/></svg></button>
+<button type="button" id="sort-skins" data-sort="default" aria-label="Sort skins" hidden>
+<svg viewBox="0 0 28 26" aria-hidden="true">
+ <g class="sort-collection">
+  <path d="M6 8V6.5A2.5 2.5 0 0 1 8.5 4H19"/>
+  <rect x="5" y="8" width="18" height="14" rx="3"/>
+  <path d="m10.5 15 2.3 2.3 4.7-4.9"/>
+ </g>
+ <path class="sort-star" d="m8.5 5 2.25 4.95 5.38.62-4 3.78 1 5.4-4.63-2.67-4.66 2.67 1.03-5.4-4-3.78 5.38-.62Z"/>
+ <path class="sort-az" d="M5 11 8.5 3l3.5 8M6.2 8.5h4.6M5.5 15h6l-6 8h6"/>
+ <path class="sort-arrow" d="M22.5 5v16m-3.7-3.8 3.7 3.8 3.7-3.8"/>
+</svg>
+</button></header>
+<dialog id="pack-rules" aria-labelledby="rules-title">
+ <div class="rules-heading"><h2 id="rules-title"></h2><form method="dialog"><button id="rules-close" type="submit" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+ <p id="rules-choose"></p><ul id="rules-steps"></ul><p id="rules-apply"></p>
+</dialog>
+<main id="deck">
+<section id="shop" aria-labelledby="title"><div id="series-list"></div>
+<div class="intro"><div class="overline" id="series"></div><h1 id="title"></h1></div>
+<div class="showroom" id="showroom">
+<div class="aura"></div><div id="rack"></div>
+<button class="arrow back" id="prev" aria-label="Попередній пак"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12 15.5 19"/></svg></button><button class="arrow next" id="next" aria-label="Наступний пак"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 15.5 12 8.5 19"/></svg></button>
+</div>
+<div class="actions">
+<div id="rarity" aria-live="polite"></div><div id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="hint" aria-live="polite"></div>
+<div class="options"><button id="contents">Вміст пака</button></div>
+</div>
+</section>
+<section id="reward" hidden>
+<div class="intro" aria-live="polite"><div id="badge" class="overline"></div><h1 id="skin"></h1></div>
+<div class="stage" id="preview" aria-hidden="true"></div>
+<div class="actions"><p id="description"></p>
+ <div id="apply-picker">
+  <button type="button" class="cta" id="wear"></button>
+  <div id="med-options" role="menu" hidden></div>
+ </div>
+ <button type="button" id="continue-pack" hidden>Продовжити</button>
+</div>
+</section>
+<section id="library" hidden>
+<div class="intro"><h1 id="library-title"></h1></div>
+<div id="filters"></div><div id="items"></div></section>
+</main>
+<footer id="note"></footer>
+</div></template>
+</body></html>
