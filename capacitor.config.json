@@ -1,9 +1,0 @@
-{
-  "appId": "io.github.syntxo11.blistr",
-  "appName": "Blistr",
-  "webDir": "dist",
-  "ios": {
-    "contentInset": "never",
-    "scrollEnabled": false
-  }
-}
