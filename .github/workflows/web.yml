@@ -9,6 +9,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -27,16 +30,16 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: _site
-      - name: Check whether Pages is configured
+      - name: Check the configured Pages publishing source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" = true ]; then
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" = workflow ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Set Settings > Pages > Source to GitHub Actions, then run Web and materials." >> "$GITHUB_STEP_SUMMARY"
+            echo "Branch publishing is separate. The tested site is available as an artifact. Choose GitHub Actions as the Pages source to deploy directly from main." >> "$GITHUB_STEP_SUMMARY"
           fi
     outputs:
       ready: ${{ steps.pages.outputs.ready }}
