@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101113" />
+    <base href="../" />
+    <title>Blistr Performance</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="vendor/focus-blister.css" />
+    <link rel="stylesheet" href="skin.css" />
+    <link rel="stylesheet" href="performance/ui.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="icon.svg" width="36" height="36" alt="" />Blistr <span>Performance</span>
+        </div>
+        <div class="tools">
+          <button
+            id="tilt"
+            aria-label="Освітлення від руху телефона"
+            aria-pressed="false"
+            title="Освітлення від руху телефона"
+            hidden
+          >
+            <svg viewBox="0 0 24 24">
+              <g transform="rotate(22 12 12)">
+                <rect x="7" y="3" width="10" height="18" rx="2.4" />
+                <path d="M11 18h2" />
+              </g>
+              <path d="M5 4 2.5 10M19 20l2.5-6" />
+            </svg>
+          </button>
+          <button id="info" aria-label="Відкрити показники" title="Показники">
+            <svg viewBox="0 0 24 24"><path d="M5 19v-5m7 5V5m7 14V9" stroke-width="2.6" /></svg>
+          </button>
+        </div>
+      </header>
+      <section class="viewer" data-skin="20" aria-label="Блістер">
+        <div class="stage" id="stage" aria-busy="true"></div>
+        <div id="spinner" role="status"><i></i><span>Готую матеріали…</span></div>
+      </section>
+      <section class="controls">
+        <h1>Поворот блістера</h1>
+        <p id="hint" aria-live="polite">Покрути блістер пальцем або натисни на таблетку.</p>
+        <div class="modes" role="group" aria-label="Рендерер">
+          <button data-mode="A"><b>A</b> Оригінал</button>
+          <button data-mode="B"><b>B</b> Шари</button>
+          <button data-mode="C"><b>C</b> Єдиний</button>
+        </div>
+        <div class="skins" role="group" aria-label="Скін">
+          <button data-id="23"><img src="assets/samples/23.webp" alt="" />Carbon</button>
+          <button data-id="20"><img src="assets/thumbs/hinode.webp" alt="" />Hinode</button>
+          <button data-id="43"><img src="assets/thumbs/ginkgo.webp" alt="" />Ginkgo</button>
+        </div>
+        <button class="primary" id="play" disabled>
+          <span id="bar"></span
+          ><svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 4q0-2 2-1l13 8q1.6 1 0 2L8 21Q6 22 6 20z" /></svg
+          ><span id="playtext">Порівняти A · B · C</span>
+        </button>
+      </section>
+    </main>
+    <dialog id="results" aria-labelledby="heading">
+      <div class="sheet">
+        <header>
+          <h2 id="heading">Показники</h2>
+          <button id="close" aria-label="Закрити" autofocus>
+            <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+          </button>
+        </header>
+        <p id="meta"></p>
+        <div id="report"></div>
+        <div id="details">
+          <details>
+            <summary>Як читати результати</summary>
+            <p>
+              Кожен варіант повторює той самий рух протягом 5 секунд після розігріву. Під час тесту тримай
+              вкладку відкритою й не повертай екран.
+            </p>
+            <p>
+              <strong>A</strong> відтворює поточну графіку. <strong>B</strong> обчислює однакові відблиски
+              один раз для кожної колонки. <strong>C</strong> виводить зображення, плівки й таблетки в
+              одному полотні. Усі три використовують WebGL 2, коли він доступний.
+            </p>
+            <p>
+              <strong>FPS</strong> показує частоту викликів браузера під час руху.
+              <strong>Оптика/с</strong> рахує кадри з командами для оновлення матеріалу. Фактичний показ
+              кадру дисплеєм окремо не вимірюється.
+            </p>
+            <p>
+              <strong>p95</strong> — час, у який вклались 95% інтервалів між кадрами. Для 60 FPS орієнтир
+              становить 16,7 мс. Менше пропусків і коротші довгі кадри означають рівніший рух.
+            </p>
+            <p>
+              Запуск включає завантаження й підготовку до першого кадру. На нього впливає кеш. Час JS
+              включає подання команд і можливе очікування драйвера. Режим енергозбереження та нагрів
+              телефона можуть вплинути на заміри.
+            </p>
+          </details>
+        </div>
+        <div class="actions">
+          <button class="primary" id="all">Перевірити всі 3 скіни</button>
+          <button id="save" hidden>Поділитися результатами</button>
+        </div>
+        <p class="fine" id="note">Тут лише демонстраційні таблетки. Дані профілю не використовуються.</p>
+      </div>
+    </dialog>
+    <script src="focus-pack.js"></script>
+    <script type="module" src="performance/lab.js"></script>
+  </body>
+</html>
