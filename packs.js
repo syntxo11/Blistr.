@@ -788,8 +788,7 @@ export function openCollection(
     scene.controller.paint(true);
     scene.inner.inert = true;
     scene.testingBlocked = true;
-    scene.setStyle(s);
-    scene.init().then(() => {
+    scene.init(s).then(() => {
       if (seq !== serial) return;
       scene.setPose(0, 0, true);
       let manual = false;

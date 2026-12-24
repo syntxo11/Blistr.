@@ -167,3 +167,17 @@
 
 html:has(#closet[open]){overflow:hidden;scrollbar-gutter:auto}
 #closet[open]{overflow:hidden}
+
+/* C paints into the card plane. The original buttons retain their hit areas,
+   accessibility, perspective and pressed states, with no duplicate paint. */
+.blister-card.unified-skin > .unified-output {
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  transform:translateZ(.05px);border-radius:inherit;pointer-events:none;
+}
+.unified-skin .pack-pocket > * {
+  visibility:hidden!important;
+  transition:none!important;
+  animation:none!important;
+}
+.unified-skin :is(.foil-depth,.foil-glaze,.foil-field,.print-plane,.etch) { visibility:hidden; }
+.unified-skin .pack-pocket:focus-visible { outline-offset:-4px; }

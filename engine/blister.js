@@ -130,8 +130,11 @@ export class BlisterScene {
     this.controller.mount(this.med);
     this.card = this.controller.card;
   }
-  async init() {
-    await this.attachEngine();
+  async init(skin) {
+    if (skin) {
+      this.style = skin;
+      await this.attachSkin();
+    } else await this.attachEngine();
     return this;
   }
   syncOptics(force) {
@@ -142,8 +145,40 @@ export class BlisterScene {
     } = this.controller;
     this.pose = pose;
     this.engine?.follow(x, y, force);
+    if (this.engine?.unified) return;
     this.pocketOptics?.setPose(x, y, force);
     if (this.style?.art || this.style?.engraving) tiltPrint(card, x, y, this.style.artDepth, pose);
+  }
+  // The controller remains the sole owner of dose changes. Only the live
+  // tracker and its collection preview opt in to the single-canvas path.
+  async attachSkin() {
+    const serial = ++this.serial;
+    const valid = () => !this.destroyed && serial === this.serial && this.card === this.controller.card;
+    const fallback = () => {
+      if (!valid()) return;
+      this.card.dataset.renderer = 'layers';
+      return this.attachEngine();
+    };
+    this.card.classList.add('studio-pack');
+    this.card.querySelector('.pack-shell')?.style.setProperty('--edge-tint', this.style.rim.tint);
+    this.applyObject(this.style.object);
+    try {
+      const { UnifiedRenderer } = await import('./unified.js');
+      if (!valid()) return;
+      const engine = new UnifiedRenderer(this, (failed) => {
+        if (failed === this.engine) fallback();
+      });
+      this.engine = engine;
+      await engine.init();
+      if (!valid() || this.engine !== engine) return;
+      this.card.dataset.renderer = 'C';
+      this.onReady(this);
+      this.onPack(this);
+    } catch (error) {
+      if (!valid()) return;
+      this.onInfo?.({ reasons: [String(error.message)] });
+      await fallback();
+    }
   }
   async attachEngine() {
     const serial = ++this.serial;
