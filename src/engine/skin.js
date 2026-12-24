@@ -2,8 +2,7 @@ import { BlisterScene } from './blister.js';
 import { PRESETS, sanitizeStyle, visibleStyle } from './materials.js';
 import { all } from './vault.js';
 
-// During a medicine switch keep the last complete frame, including its
-// separate foil and print canvases. Never copy or read back GPU textures.
+// Keep the previous frame visible until the incoming medicine is ready.
 let scene, held;
 function discard(view) {
   clearTimeout(view.timeout);
@@ -26,7 +25,11 @@ export function dress(pack, direction = 0, onSwap = () => {}) {
   const card = pack.card,
     med = pack.med,
     id = med?.skinId;
-  if (scene && scene.card === card && scene.skinId === id) return;
+  if (scene && scene.card === card && scene.skinId === id) {
+    scene.med = med;
+    if (scene.engine?.unified && scene.engine.sync()) scene.engine.follow();
+    return;
+  }
   const switching = direction && card && all.includes(id);
   if (scene) {
     if (switching && !held && scene.lift !== pack.lift) {
@@ -43,7 +46,8 @@ export function dress(pack, direction = 0, onSwap = () => {}) {
     held = null;
     scene.lift.classList.remove('pack-frozen');
     scene.lift.inert = false;
-    scene.engine?.setPaused(false);
+    if (!scene.engine) scene.attachSkin();
+    else scene.engine.setPaused(false);
     pose(pack, true);
     return;
   }
@@ -56,6 +60,7 @@ export function dress(pack, direction = 0, onSwap = () => {}) {
     med,
     skinId: id,
     serial: 0,
+    exploded: false,
     quality: 'balanced',
     pose: pack.pose,
     style: visibleStyle(sanitizeStyle(PRESETS[id])),
@@ -65,7 +70,7 @@ export function dress(pack, direction = 0, onSwap = () => {}) {
   });
   scene = view;
   if (!held) {
-    view.attachEngine();
+    view.attachSkin();
     if (direction) pack.slide(direction);
     return;
   }
@@ -84,7 +89,7 @@ export function dress(pack, direction = 0, onSwap = () => {}) {
   };
   // Never leave an old medicine over the new one on an asset or driver failure.
   view.timeout = setTimeout(reveal, 1200);
-  view.attachEngine().then(() => {
+  view.attachSkin().then(() => {
     if (scene !== view || !held) return;
     if (view.baseline || !view.engine?.ready) {
       reveal();

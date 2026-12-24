@@ -4,7 +4,7 @@
 
 ![An interactive Ginkgo blister with its illustration, metal, film and reflection switches](media/inside.webp)
 
-Open `/inside.html` on the local demo. The viewer creates a [BlisterScene](../src/engine/blister.js) with a fictional 12-pocket specimen. It uses the same scene implementation as the app and never opens a medication profile.
+Open `/inside.html` on the local demo. The viewer creates a [BlisterScene](../src/engine/blister.js) with a fictional 12-pocket specimen. It shares the app’s material definitions and keeps its layers independently switchable. The viewer never opens a medication profile.
 
 ## A quick experiment
 
@@ -24,9 +24,13 @@ Open `/inside.html` on the local demo. The viewer creates a [BlisterScene](../sr
 
 **Pocket covers.** A shape-specific normal field gives each clear cover a moving highlight. The WebGL path uses instanced rectangles for the visible pockets. The CPU path [reuses normals and lookup tables](../src/engine/pocket-optics.js). Empty pockets retain the tear geometry and a different reflection.
 
-**Presentation.** [The renderer](../src/engine/renderer.js) shares a WebGL 2 device across the optical surfaces for a scene. It presents separate canvas outputs so the tablet geometry can occlude the rear film without hiding the top glaze. A shared context still requires multiple draw calls. On a medication switch the previous view can remain visible until its replacement has presented a frame.
+**Presentation.** Today and skin previews use [path C](../src/engine/unified.js) by default in the web and iOS bundles. Each active blister has one WebGL 2 output canvas. The renderer projects the foil, two illustrated planes, shadow, glints, two optical films and tablet surfaces in depth order. It reuses offscreen buffers and draws repeated pockets in batches. The shell, touch targets, accessibility labels and dose controller stay in the document. When switching medication the old blister can remain visible until the incoming frame is ready.
 
-**Fallback.** When WebGL is unavailable, the bounded CPU renderer can send a batch of foil layers to a worker and recycle transferred buffers. Its sampling and lighting differ from the GPU path. Device tilt affects illumination while dragging also changes geometry.
+**Pocket motion.** The renderer shades three reflection bands for each shape and uses the saved tear index and rotation for each individual well. A press temporarily separates the moving pill, tear and cover. [Independent timelines](../src/engine/pocket-motion.js) run for 370 ms on press and 340 ms on return. A reversal starts from the last displayed pose. Reduced motion applies the final state directly.
+
+**Prepared assets.** [The optional preparation script](../tools/bake-optics.mjs) renders the original pocket geometry into seven reusable templates and prepares cast shadows for twelve illustrations. Only the chosen template and applicable shadow are requested for a blister. The build already includes these files. To regenerate after artwork changes, install Playwright Chromium and Sharp locally, then run `node tools/bake-optics.mjs` from the repository root. Set `CHROMIUM_PATH` to use an existing browser.
+
+**Fallback.** Missing resources, initialization errors or WebGL context loss switch the scene to [the layered renderer](../src/engine/renderer.js). When WebGL is unavailable, the bounded CPU renderer can send a batch of foil layers to a worker and recycle transferred buffers. Its sampling and lighting differ from the GPU path. Device tilt affects illumination while dragging also changes geometry.
 
 ## Source and credits
 

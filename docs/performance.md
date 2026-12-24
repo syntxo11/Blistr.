@@ -2,6 +2,14 @@
 
 [Overview](../README.md) · [Architecture](architecture.md) · [Renderer](rendering.md)
 
+## Unified renderer checks
+
+A local Chromium session using SwiftShader exercised all 38 skins at rest and at both opposing pitch and yaw limits. Each scene used one output canvas and reported no WebGL errors. The test rotated through four shapes, several pack sizes from 1 to 20, five tints and all eight tear variants. A separate touch run checked drag without confirmation, press, undo, applying Ginkgo with an empty pocket and reloading. The initial blister also reloaded offline with WebGL 2 enabled and disabled.
+
+[Browser regressions](../browser/unified.spec.mjs) cover the default renderer and fallback. [Motion tests](../tests/pocket-motion.test.mjs) check return timing, overshoot, reversal and independent transitions. These are functional results from a software GPU. Physical iPhone frame pacing remains unmeasured for this build.
+
+## Earlier baseline
+
 The local checks below ran against a clean copy of the portfolio sources on Linux with Node 24.24.0. No physical iPhone was connected.
 
 | Check | Result | Scope |

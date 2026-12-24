@@ -25,7 +25,7 @@ if (site) {
     await cp('src/' + dir, out + '/studio/' + dir, { recursive: true });
   const shell = ['./'];
   const firstPack =
-    /^(?:assets\/(?:[^/]+\.rgba|(?:thin-film-lut|spectrum|Gradient-[23]|ilett-ramp|ilett-mask)\.png|goellner\/glitter.png|(?:art|masks|thumbs)\/hinode[^/]*|masks\/coatings\.png))$/;
+    /^(?:assets\/(?:[^/]+\.rgba|(?:thin-film-lut|spectrum|Gradient-[23]|ilett-ramp|ilett-mask)\.png|goellner\/glitter.png|(?:art|masks|thumbs)\/hinode[^/]*|masks\/coatings\.png|optics\/(?:round|hinode-cast)\.webp))$/;
   const hash = createHash('sha256');
   for (const name of (await readdir('src', { recursive: true, withFileTypes: true }))
     .filter((e) => e.isFile())

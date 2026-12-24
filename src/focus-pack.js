@@ -816,6 +816,8 @@
         (empty ? 'Undo confirmation' : 'Record confirmation') + ' for pill ' + (i + 1),
       );
       if (motion) b.classList.add(empty ? 'just-pressed' : 'just-restored');
+      this.card?.onBlistrPocket?.(i, empty, motion);
+
       if (!this.syncing) this.refreshTearMask();
     }
     activate(i) {

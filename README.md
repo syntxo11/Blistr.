@@ -42,7 +42,7 @@ Open the <a href="https://syntxo11.github.io/Blistr./inside.html"><b>material vi
 ## Engineering highlights
 
 - **Refill continuity.** A partially recorded dose can span two packs. Earlier history keeps its original time and amount after schedule edits.
-- **Rendering.** One shared WebGL 2 device per scene, instanced pocket highlights, separate optical planes and a worker-assisted software fallback.
+- **Rendering.** Today and skin previews use one WebGL 2 canvas per active blister. Separate film, illustration, highlight and tablet passes preserve depth during tilt, press and undo. A layered renderer supports devices without WebGL 2.
 - **Collection.** Four gesture patterns, 38 selectable skins across the catalog and 12 illustrated designs. A saved opening prevents a partial reveal from rerolling the reward.
 - **iOS integration.** Local application resources, native haptic feedback and a SwiftUI cover for inactive scenes. The medication screens run inside WKWebView.
 - **Storage.** A local profile and optional password-encrypted exports. The live profile itself is not encrypted by the app. No cloud account is used.
@@ -80,7 +80,7 @@ Select the **App** scheme, pick an iPhone simulator and press **Run**. Repeat th
 | [ios](ios) | Xcode project, SwiftUI entry point and Swift package manifest |
 | [src/medications](src/medications) | Local calendar dates, schedule revisions, refill matching and sample data |
 | [src/engine](src/engine) | Material definitions, GLSL, foil worker, pocket optics, collection state and backup format |
-| [portfolio](portfolio) | Interactive layer viewer built on the application renderer |
+| [portfolio](portfolio) | Interactive layer viewer using the shared material definitions |
 | [material-studio](material-studio) | Standalone design tools and their regression tests |
 | [tests](tests) · [browser](browser) | Node and Playwright coverage |
 | [tools](tools) | Reproducible web build, validation, texture preparation and offline GPU checks |

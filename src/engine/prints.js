@@ -76,7 +76,7 @@ function ink(parent, id, hero, motion) {
   img.src = path(id + (hero ? '-front' : '-sky'));
   return plate;
 }
-function fragments(p) {
+export function fragments(p) {
   const shape = {
     leaf: '<path fill="#e69f30" stroke="#ffe096" d="M0 10Q-16 -2 -12 -7Q-8 -14 -3 -12L-1 -5L0 -12Q10 -14 12 -6Q5 1 0 10Z"/>',
     ice: '<path d="M-5 0L1 -15L6 0L-1 13Z" fill="currentColor"/><path d="M1 -15L6 0L-1 13Z" fill="#466ecb"/><path d="M-5 0L1 -15L0 1Z" fill="white"/>',
