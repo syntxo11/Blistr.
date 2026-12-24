@@ -165,6 +165,7 @@ main > header {
 .stage .single .pack-pocket > * {
   visibility: hidden !important;
   animation: none !important;
+  transition: none !important;
 }
 .stage .single :is(.foil-depth, .foil-glaze, .foil-field) {
   visibility: hidden;

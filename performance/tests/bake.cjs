@@ -5,7 +5,11 @@ const path = require('node:path');
 process.chdir(path.join(__dirname, '..', '..'));
 (async () => {
   const url = 'http://127.0.0.1:4173/';
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'],
+  });
   try {
     const page = await browser.newPage({
       viewport: { width: 512, height: 512 },
@@ -64,6 +68,36 @@ process.chdir(path.join(__dirname, '..', '..'));
         .resize(1024, 1024)
         .webp({ lossless: true, effort: 5 })
         .toFile('performance/plates/' + id + '.webp');
+
+      // Keep exactly the same static tiles. Isolate the moving pieces for the
+      // transition shader, with the original CSS, tear masks and tint intact.
+      await page.evaluate(() => {
+        const grid = document.querySelector('.atlas');
+        const [solid, ...used] = grid.querySelectorAll('button');
+        const separate = (button, part) => {
+          for (const node of [...button.children]) if (!node.classList.contains(part)) node.remove();
+          const item = button.firstElementChild;
+          if (!item) throw Error('Missing pocket layer ' + part);
+          item.style.transform = 'none';
+          item.style.opacity = '1';
+          return button;
+        };
+        // 0 is the well, 1..12 are the torn foils, 13 the pill and 14 the film.
+        grid.append(
+          separate(solid.cloneNode(true), 'pocket-pill'),
+          separate(solid.cloneNode(true), 'pocket-film'),
+        );
+        separate(solid, 'pocket-well');
+        for (const button of used) separate(button, 'pocket-pressed');
+      });
+      const parts = await page.screenshot({
+        clip: { x: 0, y: 0, width: 432, height: 432 },
+        omitBackground: true,
+      });
+      await sharp(parts)
+        .resize(1024, 1024)
+        .webp({ lossless: true, effort: 5 })
+        .toFile('performance/plates/parts-' + id + '.webp');
     }
     for (const name of ['ginkgo', 'hinode']) {
       const src = 'assets/art/' + name + '-front.webp';

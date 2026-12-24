@@ -180,6 +180,36 @@ void main(){
 }`,
 ];
 
+// Draw only moving pockets, four premultiplied layers each. The ordinary
+// rotation path still draws the original intact/pressed plate in one sample.
+export const movingPockets = [
+  `#version 300 es
+precision highp float;
+uniform vec4 poses[36];
+uniform vec2 span;
+out vec2 uv;
+flat out float opacity;
+void main(){
+ int k=gl_InstanceID/4*3;
+ int layer=gl_InstanceID%4;
+ vec4 anchor=poses[k],pillTear=poses[k+1],cover=poses[k+2];
+ float cell=layer==0?0.:layer==1?anchor.z:layer==2?13.:14.;
+ vec2 state=layer==0?vec2(1.):layer==1?pillTear.zw:layer==2?pillTear.xy:cover.xy;
+ vec2 p=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));
+ vec2 center=anchor.xy+(p-.5)*span*state.x;
+ gl_Position=vec4((center*2.-1.)*vec2(1.,-1.),0.,1.);
+ uv=(vec2(mod(cell,4.),floor(cell*.25))+p)*.25;
+ opacity=state.y;
+}`,
+  `#version 300 es
+precision highp float;
+uniform sampler2D atlas;
+in vec2 uv;
+flat in float opacity;
+out vec4 color;
+void main(){color=texture(atlas,uv)*opacity;}`,
+];
+
 // Same transform, phase and opacity curve as the original 28 SVG fragments.
 export const sparks = [
   `#version 300 es

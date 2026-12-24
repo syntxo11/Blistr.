@@ -1,4 +1,4 @@
-import { Sample, skins, specimen, title } from './sample.js';
+import { Sample, skins, specimen, title } from './sample.js?v=return1';
 import { measure, duration, warmup } from './metrics.js';
 import { phoneTilt } from '../engine/device-tilt.js';
 

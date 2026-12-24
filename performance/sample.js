@@ -1,6 +1,6 @@
 import { BlisterScene } from '../engine/blister.js';
 import { PRESETS, visibleStyle, sanitizeStyle } from '../engine/materials.js';
-import { GPU } from './gpu.js';
+import { GPU } from './gpu.js?v=return1';
 
 export const waitFrame = () => new Promise(requestAnimationFrame);
 export const skins = [23, 20, 43];
@@ -36,13 +36,21 @@ export class Sample {
     ctrl.canSwipe = () => false;
     scene.swipe = () => {};
     ctrl.onToggle = ({ index: i }) => {
+      const med = ctrl.med;
       const empty = !med.taken[i];
       if (empty) {
         med.foilTears[i] = i % 8;
         med.taken[i] = true;
       } else delete med.taken[i];
-      ctrl.update(i, empty, true);
-      scene.applyObject(scene.style.object);
+      // In C, refreshing the tear mask may synchronously request a paint.
+      // Let the first animation frame show the new mask and pocket together.
+      this.updatingPocket = !!this.gpu?.unified;
+      try {
+        ctrl.update(i, empty, true);
+      } finally {
+        this.updatingPocket = false;
+      }
+      if (!this.gpu?.unified) scene.applyObject(scene.style.object);
       scene.pocketOptics?.draw();
       this.gpu?.setPressed(i, empty);
       this.label(i);
@@ -84,7 +92,10 @@ export class Sample {
       scene.card.classList.add('studio-pack', 'studio-rendered', 'has-pocket-optics');
       scene.setStyle(style);
       this.gpu = new GPU(scene, skin, mode === 'C', this.onLost);
-      ctrl.onStudioPose = () => this.gpu.paint();
+      ctrl.onStudioPose = () => {
+        // A scheduled motion frame reads the latest pose, including tilt.
+        if (!this.updatingPocket && !this.gpu.animation) this.gpu.paint();
+      };
       await this.gpu.init();
       const { gl, outputs, size } = this.gpu;
       Object.assign(this, { gl, outputs, size });

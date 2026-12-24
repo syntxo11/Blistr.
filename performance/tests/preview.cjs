@@ -4,7 +4,11 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const software = process.argv.includes('--no-webgl');
 async function run() {
-  const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'],
+  });
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -47,8 +51,36 @@ async function run() {
       assert.equal(await page.locator('.pack-pocket.empty').count(), 1);
       if (mode === 'C') assert.equal(await page.locator('.blister-card canvas').count(), 1);
     }
+    if (!software) {
+      // Verify that the visible canvas draws the four independent parts on undo.
+      await page.evaluate(() => {
+        const gl = document.querySelector('.blister-card canvas.single-output').getContext('webgl2');
+        const draw = gl.drawArraysInstanced.bind(gl);
+        window.movingFrames = 0;
+        gl.drawArraysInstanced = (...args) => {
+          if (args[3] === 4) window.movingFrames++;
+          return draw(...args);
+        };
+      });
+    }
     await pill.tap();
     await page.waitForSelector('.pack-pocket.empty', { state: 'detached' });
+    await page.waitForSelector('.pack-pocket.just-restored, .pack-pocket .pocket-pressed svg', {
+      state: 'detached',
+    });
+    if (!software) {
+      const frames = await page.evaluate(() => window.movingFrames);
+      assert.ok(frames > 0);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await pill.tap();
+      await page.waitForSelector('.pack-pocket.empty');
+      assert.equal(await page.locator('.just-pressed').count(), 0);
+      await pill.tap();
+      await page.waitForSelector('.pack-pocket.empty', { state: 'detached' });
+      assert.equal(await page.locator('.just-restored, .pack-pocket .pocket-pressed svg').count(), 0);
+      assert.equal(await page.evaluate(() => window.movingFrames), frames);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
     if (process.argv.includes('--bench')) {
       if (software) await page.tap('#play');
       else {

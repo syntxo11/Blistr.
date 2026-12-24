@@ -1,7 +1,8 @@
 import { loadAssets } from '../engine/renderer.js';
 import { packed, viewVector } from '../engine/materials.js';
 import { tiltPrint } from '../engine/prints.js';
-import * as kernels from './kernels.js';
+import * as kernels from './kernels.js?v=return1';
+import { beginMotion, updateMotion } from './motion.js';
 
 const nextFrame = () => new Promise(requestAnimationFrame);
 const names = ['phase', 'micro', 'spectrum', 'thin', 'ilettRamp', 'ilettMask', 'dust', 'gold', 'opal'];
@@ -191,6 +192,7 @@ export class GPU {
     this.bands = new Float32Array([1 / 6, 0.5, 1 / 3, 1, 0.5, 0.5, 1 / 3, 1, 5 / 6, 0.5, 1 / 3, 1]);
     this.pressed = new Float32Array(12);
     this.transient = new Map();
+    if (unified) this.poses = new Float32Array(12 * 12);
     for (let i = 0; i < 12; i++) this.pressed[i] = scene.med.taken[i] ? 1 : 0;
     let src, gl;
     if (!unified && typeof OffscreenCanvas !== 'undefined') {
@@ -252,7 +254,7 @@ export class GPU {
     const { gl: g, style: s, unified: one, card } = this;
     const keys = ['layer0', 'layer1', 'layer2', 'domes', 'pockets'];
     if (s.art) keys.push('ink');
-    if (one) keys.push('overlay', ...(s.art ? ['sparks'] : []));
+    if (one) keys.push('overlay', 'movingPockets', ...(s.art ? ['sparks'] : []));
     const extras = {};
     if (s.art) {
       extras.ramp = image(asset('masks/coatings.png'));
@@ -266,6 +268,7 @@ export class GPU {
       }
     } else if (one) extras.etch = engraving();
     if (one) {
+      extras.parts = image(new URL('./plates/parts-' + this.skin + '.webp', import.meta.url));
       extras.pills = image(new URL('./plates/' + this.skin + '.webp', import.meta.url));
       card.querySelectorAll('.print-plane,.etch').forEach((n) => n.remove());
     }
@@ -300,7 +303,7 @@ export class GPU {
           k === 'ramp' ? 11 : 12,
           k !== 'ramp',
           undefined,
-          k === 'pills' || k === 'stars',
+          k === 'pills' || k === 'parts' || k === 'stars',
         ),
       ]),
     );
@@ -313,7 +316,7 @@ export class GPU {
       g.uniform1i(u.dustTex, 6);
       g.uniform4f(u.strength, a.metal, a.prism, a.pearl, a.finish);
     }
-    for (const key of ['pockets', 'sparks', 'overlay']) {
+    for (const key of ['pockets', 'movingPockets', 'sparks', 'overlay']) {
       if (prog[key]) {
         const u = this.use(key);
         g.uniform1i(key === 'overlay' ? u.source : u.atlas, 12);
@@ -533,6 +536,25 @@ export class GPU {
       cells[4 * i + 2] = this.pressed[i];
       cells[4 * i + 3] = i % 3;
     }
+    if (this.transient.size) {
+      // Move only active static sprites off screen. Restore their centres
+      // before shading the optical domes above the animated pieces.
+      let j = 0;
+      for (const [i, t] of this.transient) {
+        const v = t.current;
+        this.poses[j] = cells[i * 4];
+        this.poses[j + 1] = cells[i * 4 + 1];
+        this.poses[j + 2] = i + 1;
+        this.poses[j + 4] = v.pill;
+        this.poses[j + 5] = v.opacity;
+        this.poses[j + 6] = v.tear;
+        this.poses[j + 7] = v.foil;
+        this.poses[j + 8] = v.film;
+        this.poses[j + 9] = v.plastic * o.plastic;
+        cells[i * 4] = -2;
+        j += 12;
+      }
+    }
     const p = this.use('pockets');
     g.uniform4fv(p.cells, cells);
     if (one) {
@@ -542,25 +564,58 @@ export class GPU {
       g.uniform2f(p.span, this.span[0] * k, this.span[1] * k);
       g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, 12);
     }
+    if (this.transient.size) {
+      const m = this.use('movingPockets');
+      g.uniform4fv(m.poses, this.poses);
+      g.uniform2f(m.span, this.span[0] * k, this.span[1] * k);
+      this.bind(12, this.tex.parts);
+      g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, this.transient.size * 4);
+      this.use('pockets');
+      let j = 0;
+      for (const i of this.transient.keys()) {
+        cells[4 * i] = this.poses[j];
+        j += 12;
+      }
+      g.uniform4fv(p.cells, cells);
+    }
     g.uniform1i(p.highlights, 1);
     this.bind(12, dome.tex);
     g.uniform2f(p.span, this.lens[0] * k, this.lens[1] * k);
     g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, 12);
     if (!one) this.show(index);
   }
+  finishPocket(i, pressed) {
+    this.transient.delete(i);
+    this.pressed[i] = +pressed;
+    const pocket = this.ctrl.pockets[i];
+    pocket.button.classList.remove('just-pressed', 'just-restored');
+    if (!pressed) this.ctrl.clearTear(pocket.pressed);
+  }
   setPressed(i, yes) {
-    if (!this.unified || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!this.unified) {
       this.pressed[i] = +yes;
       this.paint();
       return;
     }
-    this.transient.set(i, { from: this.pressed[i], to: +yes, at: performance.now() });
+    if (this.ctrl.reduceMotion()) {
+      this.finishPocket(i, yes);
+      this.paint();
+      return;
+    }
+    this.transient.set(i, beginMotion(yes, this.transient.get(i)));
     this.animate();
   }
   animate() {
-    if (this.animation || !this.transient.size) return;
-    this.animation = requestAnimationFrame(() => {
+    if (this.animation || this.dead || !this.transient.size) return;
+    this.animation = requestAnimationFrame((stamp) => {
       this.animation = 0;
+      const reduce = this.ctrl.reduceMotion();
+      for (const [i, t] of this.transient) {
+        t.start ??= stamp;
+        const age = stamp - t.start;
+        if (age >= t.duration || reduce) this.finishPocket(i, t.pressed);
+        else this.pressed[i] = updateMotion(t, age).dome;
+      }
       this.paint();
       this.animate();
     });
@@ -575,14 +630,6 @@ export class GPU {
     this.py = -this.ctrl.pose.x / 23;
     if (!this.unified) tiltPrint(this.card, x, y, this.style.artDepth, this.ctrl.pose);
     else this.camera();
-    if (this.transient.size) {
-      const now = performance.now();
-      for (const [i, t] of this.transient) {
-        const f = Math.min(1, (now - t.at) / 220);
-        this.pressed[i] = t.to + (t.from - t.to) * (1 - f) ** 3;
-        if (f >= 1) this.transient.delete(i);
-      }
-    }
     const v = viewVector(x, y, this.style.optics.viewClamp);
     this.drawField(0, v);
     if (this.style.art) this.drawArt(0);
@@ -600,6 +647,7 @@ export class GPU {
     this.dead = true;
     this.ready = false;
     cancelAnimationFrame(this.animation);
+    this.transient.clear();
     this.film?.destroy();
     this.dome?.destroy();
     this.fieldBuffer?.destroy();

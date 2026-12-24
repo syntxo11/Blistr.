@@ -19,7 +19,7 @@ A standalone comparison of three render paths for the same 12-pocket Blistr. It 
 | B | Keeps the individual output planes and native CSS pockets. Uses specialized programs for the active coatings, skips empty foreground fragments and covered portions of the opaque Hinode background, and shades three optical bands for twelve round domes. |
 | C | Uses the same optimized kernels. A single visible WebGL 2 canvas composites the field, separated ink and masks, cast shadow, instanced fragments, films, pocket atlas and moving dome reflections. CSS retains the shell, label, tear reflection, input targets and overall perspective rotation. |
 
-C uses internal framebuffers. A single output still needs multiple drawing passes. The atlas contains one intact pocket and twelve deterministic torn states rendered from the existing geometry. Its curved reflections remain dynamic. C interpolates the press transition and has small differences in edge filtering, lettering overlap, fragment shadows and foil appearance. Scope is limited to the round 3 × 4 pack and these three materials.
+C uses internal framebuffers. A single output still needs multiple drawing passes. The atlas contains one intact pocket and twelve deterministic torn states rendered from the existing geometry. Its curved reflections remain dynamic. During a tap, C replaces just the moving pocket with four layers in the same canvas. The well, torn foil, tablet and film use the original shapes. The tablet returns from 72% through 103.5% to 100% in 340 ms. All moving pockets share one extra draw per frame. Once settled, rotation uses the same fixed atlas path as before. The separate layer sheet adds about 390 kB per skin to download and about 5.3 MiB for an RGBA8 texture with mipmaps. Small differences in edge filtering, lettering overlap, fragment shadows and foil appearance remain. Scope is limited to the round 3 × 4 pack and these three materials.
 
 ## Measurement
 
@@ -35,7 +35,7 @@ Every measured pass follows the same time-based two-axis sweep, up to 22° and 2
 From the gh-pages checkout, run `python3 -m http.server 4173 --bind 127.0.0.1` and open [the local page](http://127.0.0.1:4173/performance/). Use Node 24 for the numerical tests. Browser checks use Playwright Chromium with optional Sharp for rebuilding the WebP plates.
 
 ```sh
-node --test performance/tests/metrics.test.mjs
+node --test performance/tests/*.test.mjs
 npm install --no-save --package-lock=false playwright sharp
 npx playwright install chromium
 node performance/tests/preview.cjs --bench
@@ -46,7 +46,7 @@ node performance/tests/bake.cjs
 
 The existing asset credits and license notices in the parent project still apply. The experiment imports the original shaders and inherits their upstream attributions.
 
-## Recorded software run
+## Original rotation benchmark (before the return animation)
 
 [Raw run](tests/swiftshader.json) from headless Chromium 158.0.8127.0 on Linux using ANGLE SwiftShader, mobile viewport 390 × 844 CSS px, DPR 3, 339 × 469 CSS px blister. The software renderer on this host was very slow. This single run validates the harness and exposes expensive work. It cannot predict iPhone frame rates. Each cell shows rAF calls per second and p95 interval in ms.
 
